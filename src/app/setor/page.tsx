@@ -1,17 +1,30 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { CheckCircle2, MapPinned, Scale } from 'lucide-react';
+import { formatKg, formatNumber, materials } from '@/lib/market';
 import { pointRates, type WasteType, useTrashTreasureStore } from '@/lib/store';
 import { getEstimatedPoints, wasteLabels } from '@/lib/utils';
-import { WasteIcon } from '@/components/WasteIcon';
 
-const wasteTypes: WasteType[] = ['plastik', 'kertas', 'logam', 'kaca', 'elektronik'];
+const tips = [
+  {
+    title: 'Pastikan bersih dan kering',
+    text: 'Kurangi kontaminasi agar material lebih mudah diterima dan ditimbang.',
+  },
+  {
+    title: 'Pisahkan per jenis',
+    text: 'Plastik, kertas, logam, kaca, dan elektronik jangan dicampur dalam satu karung.',
+  },
+  {
+    title: 'Timbang sebelum datang',
+    text: 'Berat yang Anda catat membuat nilai order lebih akurat dan proses di TPS lebih cepat.',
+  },
+];
 
-export default function SetorPage() {
+export default function JualPage() {
   const addDeposit = useTrashTreasureStore((state) => state.addDeposit);
   const [type, setType] = useState<WasteType>('plastik');
   const [weight, setWeight] = useState('1');
+  const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState<{ points: number; weight: number; type: WasteType } | null>(null);
 
   const weightValue = Number(weight) || 0;
@@ -22,139 +35,167 @@ export default function SetorPage() {
 
     if (weightValue <= 0) {
       setConfirmation(null);
+      setError('Berat harus lebih dari 0 kg.');
       return;
     }
 
     const deposit = addDeposit({ userId: 'user-001', type, weight_kg: weightValue, status: 'menunggu' });
     setConfirmation({ points: deposit.points, weight: deposit.weight_kg, type: deposit.type });
+    setError('');
     setWeight('1');
   };
 
   return (
-    <div className="grid-2">
-      <section className="card pad">
-        <div className="pill">
-          <Scale size={16} />
-          Setor sampah dan dapatkan poin secara instan
-        </div>
-        <h2 className="page-title" style={{ marginTop: 18 }}>
-          Form setor sampah
-        </h2>
-        <p className="page-subtitle">
-          Pilih jenis sampah, masukkan berat, lalu lihat estimasi poin yang akan Anda terima.
-        </p>
+    <div className="wrap">
+      <div className="page-head">
+        <h1>Tiket jual</h1>
+        <p className="lede">Pilih material, isi berat, dan lihat nilai order sebelum setoran dicatat.</p>
+      </div>
 
-        <form className="form" onSubmit={handleSubmit} style={{ marginTop: 24 }}>
-          <div className="field">
-            <label>Jenis sampah</label>
-            <div className="option-list">
-              {wasteTypes.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={`option-card ${type === item ? 'selected' : ''}`}
-                  onClick={() => setType(item)}
-                  aria-pressed={type === item}
-                >
-                  <span className="option-icon"><WasteIcon type={item} size={20} /></span>
-                  <strong>{wasteLabels[item]}</strong>
-                  <span className="muted">{pointRates[item]} poin/kg</span>
-                </button>
+      <div className="split">
+        <section aria-label="Form setor sampah">
+          <form className="form" onSubmit={handleSubmit} noValidate>
+            <fieldset className="picker">
+              <legend className="picker-legend">Jenis material</legend>
+              <div className="picker-list">
+                {materials.map((material) => (
+                  <button
+                    key={material.type}
+                    type="button"
+                    className="mat-option"
+                    aria-pressed={type === material.type}
+                    onClick={() => setType(material.type)}
+                  >
+                    <span className="mat-code">{material.code}</span>
+                    <span className="opt-name">{material.name}</span>
+                    <span className="opt-rate">{material.rate} poin/kg</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="form-row">
+              <div className="field">
+                <label htmlFor="weight">Berat sampah (kg)</label>
+                <input
+                  id="weight"
+                  className="input num"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.1"
+                  value={weight}
+                  onChange={(event) => {
+                    setWeight(event.target.value);
+                    if (error) setError('');
+                  }}
+                  aria-describedby={error ? 'weight-error' : 'weight-hint'}
+                  aria-invalid={error ? true : undefined}
+                />
+                {error ? (
+                  <span id="weight-error" className="field-error" role="alert">
+                    {error}
+                  </span>
+                ) : (
+                  <span id="weight-hint" className="field-hint">
+                    Contoh: 2,5
+                  </span>
+                )}
+              </div>
+
+              <div className="field">
+                <span className="field-legend" id="order-value-label">
+                  Nilai order
+                </span>
+                <div className="value-box" aria-labelledby="order-value-label">
+                  <span className="value-number num">
+                    {formatNumber(estimatedPoints)}
+                    <small>poin</small>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="well">
+              <p className="well-title">Lokasi setor</p>
+              <p className="well-line">TPS Bank Sampah Trash Exchange, Jl. Hijau Lestari No. 21, Bandung.</p>
+              <p className="well-line">Buka Senin sampai Sabtu, 08.00-16.00 WIB.</p>
+            </div>
+
+            <div className="form-submit">
+              <button type="submit" className="btn btn-primary btn-block">
+                Jual sekarang
+              </button>
+              <p className="form-note">Order dicatat di perangkat ini. Tidak ada data yang dikirim ke server.</p>
+            </div>
+          </form>
+        </section>
+
+        <section className="stack">
+          <div>
+            <div className="panel-head">
+              <h2 id="confirm-heading">Konfirmasi</h2>
+              <span>Otomatis</span>
+            </div>
+            <div aria-live="polite" aria-labelledby="confirm-heading">
+              {confirmation ? (
+                <div className="receipt">
+                  <div className="receipt-head">
+                    <span className="receipt-title">Setoran tercatat</span>
+                    <span className="receipt-code">{wasteLabels[confirmation.type]}</span>
+                  </div>
+                  <dl className="summary">
+                    <div className="summary-row">
+                      <dt>Material</dt>
+                      <dd>{wasteLabels[confirmation.type]}</dd>
+                    </div>
+                    <div className="summary-row">
+                      <dt>Berat</dt>
+                      <dd>{formatKg(confirmation.weight)}</dd>
+                    </div>
+                    <div className="summary-row">
+                      <dt>Harga</dt>
+                      <dd>{pointRates[confirmation.type]} poin/kg</dd>
+                    </div>
+                  </dl>
+                  <div className="receipt-total">
+                    <span>Masuk saldo</span>
+                    <strong>+{formatNumber(confirmation.points)} poin</strong>
+                  </div>
+                  <p className="small">Poin langsung masuk ke saldo bursa Anda.</p>
+                </div>
+              ) : (
+                <div className="well">
+                  <p className="well-title">Belum ada order</p>
+                  <p className="well-line">
+                    Isi tiket di sebelah kiri. Konfirmasi muncul di sini setelah order dicatat.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <div className="panel-head">
+              <h2>Cara menyiapkan</h2>
+              <span>Sebelum berangkat</span>
+            </div>
+            <ol className="steps">
+              {tips.map((tip, index) => (
+                <li className="step" key={tip.title}>
+                  <span className="step-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <p className="step-title">{tip.title}</p>
+                    <p className="step-text">{tip.text}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
-
-          <div className="form-grid">
-            <div className="field">
-              <label htmlFor="weight">Berat sampah (kg)</label>
-              <input
-                id="weight"
-                className="input"
-                type="number"
-                min="0"
-                step="0.1"
-                value={weight}
-                onChange={(event) => setWeight(event.target.value)}
-                aria-describedby="weight-hint"
-              />
-              <span id="weight-hint" className="field-hint">Contoh: 2.5</span>
-            </div>
-            <div className="field">
-              <label>Estimasi poin</label>
-              <div className="helper-box" style={{ minHeight: 52, display: 'flex', alignItems: 'center' }}>
-                <strong style={{ fontSize: '1.3rem' }}>{estimatedPoints.toLocaleString('id-ID')} poin</strong>
-              </div>
-            </div>
-          </div>
-
-          <div className="helper-box">
-            <strong style={{ display: 'block', marginBottom: 8 }}>
-              <MapPinned size={16} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-              Lokasi drop-off
-            </strong>
-            <div className="muted">
-              TPS Bank Sampah TRASH_TREASURE, Jl. Hijau Lestari No. 21, Bandung
-            </div>
-            <div className="muted" style={{ marginTop: 6 }}>
-              Jam operasional: Senin–Sabtu, 08.00–16.00 WIB
-            </div>
-          </div>
-
-          <button type="submit" className="button button-primary">
-            Submit setor
-          </button>
-        </form>
-      </section>
-
-      <section className="card pad">
-        <div className="section-head">
-          <h2>Konfirmasi & riwayat singkat</h2>
-          <span className="muted">Poin otomatis masuk</span>
-        </div>
-
-        {confirmation ? (
-          <div className="confirmation">
-            <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <CheckCircle2 size={18} />
-              Setoran berhasil dicatat
-            </strong>
-            <div>
-              {confirmation.weight.toFixed(1)} kg {wasteLabels[confirmation.type]} menghasilkan{' '}
-              <strong>{confirmation.points.toLocaleString('id-ID')} poin</strong>.
-            </div>
-          </div>
-        ) : (
-          <div className="helper-box">
-            Belum ada setoran baru. Lengkapi formulir di sebelah kiri untuk melihat konfirmasi.
-          </div>
-        )}
-
-        <div className="section" style={{ marginTop: 22 }}>
-          <div className="section-head">
-            <h2>Cara menyiapkan sampah</h2>
-          </div>
-          <div className="list">
-            <div className="list-item">
-              <div>
-                <strong>Pastikan bersih dan kering</strong>
-                <span className="muted">Kurangi kontaminasi agar proses daur ulang lebih mudah.</span>
-              </div>
-            </div>
-            <div className="list-item">
-              <div>
-                <strong>Pisahkan per jenis</strong>
-                <span className="muted">Plastik, kertas, logam, kaca, dan elektronik jangan dicampur.</span>
-              </div>
-            </div>
-            <div className="list-item">
-              <div>
-                <strong>Timbang sebelum datang</strong>
-                <span className="muted">Estimasi poin akan lebih akurat dan proses lebih cepat.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

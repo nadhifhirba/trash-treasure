@@ -1,48 +1,47 @@
-# Trash Treasure
+# Trash Exchange
 
-A waste-to-value marketplace for household recyclables: log what you're throwing
-away, see what it's worth in points, and book a pickup.
+Sampah rumah tangga dinilai seperti komoditas: papan harga per material, saldo poin, dan order jemput dalam satu tempat.
+
+![Papan harga Trash Exchange](public/readme/hero.png)
 
 **Live:** https://trash-treasure-nine.vercel.app
 
 ## What it does
 
-- **Setor** — record a deposit by material (plastic, paper, metal, glass,
-  electronics) and weight; the app converts it to points.
-- **Jemput** — book a pickup with an address, date and item list.
-- **Edukasi** — short material guides on what is and isn't recyclable.
-- **Dashboard** — running totals for deposits, points and pickups.
+- **Bursa** — papan harga lima material (plastik, kertas, logam, kaca, elektronik), perubahan pekan ini, dan nilai setoran Anda per material.
+- **Jual** — pilih material, isi berat, lihat nilai order sebelum setoran dicatat.
+- **Jemput** — order penjemputan dengan alamat, waktu, daftar material, dan status order.
+- **Riset** — panduan memilah, tips daur ulang, dan fakta dampak.
+
+Harga di papan memakai satuan poin per kilogram, sama dengan nilai yang dipakai saat menyetor. Deret tujuh pekan adalah data contoh untuk memperlihatkan arah harga, bukan feed pasar sungguhan.
 
 ## Honest scope
 
-This is a front-end prototype. All state lives in a Zustand store in the browser,
-so **reloading the page resets your deposits and pickups**. There is no account
-system and no server: nothing is saved, nothing is sent anywhere. The point
-values are illustrative, not a real price list.
+Front-end prototype. Semua state ada di Zustand di browser, jadi **muat ulang halaman mengosongkan setoran dan order jemput**. Tidak ada akun, tidak ada server, tidak ada data yang dikirim. Nilai poin ilustratif.
 
 ## Stack
 
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand ·
-lucide-react
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Space Mono + JetBrains Mono via `next/font`
 
 ## Run locally
 
 ```bash
 npm ci
 npm run dev      # http://localhost:3000
-npm run build    # production build, all four routes prerender statically
+npm run build    # production build, four static routes
 ```
 
 ## Structure
 
 ```
-src/app/page.tsx        dashboard
-src/app/setor/          deposit form
-src/app/jemput/         pickup booking
-src/app/edukasi/        material guides
-src/lib/store.ts        Zustand store and domain types
-src/lib/utils.ts        point conversion and formatting
+src/app/page.tsx          papan harga dan portfolio
+src/app/setor/            tiket jual
+src/app/jemput/           order jemput
+src/app/edukasi/          riset material
+src/components/           PriceBoard, Ticker, Sparkline, SiteHeader
+src/lib/market.ts         material, harga, deret tujuh pekan
+src/lib/store.ts          Zustand store dan tipe domain
+src/lib/utils.ts          konversi poin dan format tanggal
 ```
 
-Part of a 52-week build challenge: one small, complete Indonesian-market app per
-week.
+Part of a 52-week build challenge: one small, complete Indonesian-market app per week.

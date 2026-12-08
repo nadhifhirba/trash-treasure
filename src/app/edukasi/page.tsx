@@ -1,126 +1,156 @@
-import { BookOpen, Lightbulb, Scale, Sparkles, Trash2, Trees } from 'lucide-react';
+import Link from 'next/link';
+import { materials } from '@/lib/market';
 
 const articles = [
   {
-    icon: <Trash2 size={20} />,
     title: 'Panduan memilah sampah rumah tangga',
     text: 'Pisahkan plastik, kertas, logam, kaca, dan elektronik sejak dari dapur atau ruang kerja agar tidak tercampur saat dikirim ke bank sampah.',
   },
   {
-    icon: <Lightbulb size={20} />,
     title: 'Tips daur ulang yang efektif',
     text: 'Bilas wadah bekas makanan, lipat kardus agar hemat ruang, dan simpan elektronik rusak secara terpisah supaya mudah diproses.',
   },
   {
-    icon: <Trees size={20} />,
     title: 'Fakta dampak lingkungan',
     text: 'Semakin banyak material dipilah, semakin kecil volume sampah ke TPA dan semakin besar peluang material kembali masuk ke rantai produksi.',
   },
 ];
 
-const sortingGuide = [
-  'Plastik: botol, kemasan, dan wadah yang sudah dibersihkan.',
-  'Kertas: koran, kardus, buku, dan dokumen tanpa staples berlebih.',
-  'Logam: kaleng minuman, aluminium, dan potongan besi kecil.',
-  'Kaca: botol dan gelas kaca yang tidak pecah berserakan.',
-  'Elektronik: kabel, charger, perangkat lama, dan komponen kecil.',
+const guide = [
+  { code: 'PET', name: 'Plastik', text: 'Botol, kemasan, dan wadah yang sudah dibersihkan.' },
+  { code: 'PAP', name: 'Kertas', text: 'Koran, kardus, buku, dan dokumen tanpa staples berlebih.' },
+  { code: 'AL', name: 'Logam', text: 'Kaleng minuman, aluminium, dan potongan besi kecil.' },
+  { code: 'GLS', name: 'Kaca', text: 'Botol dan gelas kaca yang tidak pecah berserakan.' },
+  { code: 'ELE', name: 'Elektronik', text: 'Kabel, charger, perangkat lama, dan komponen kecil.' },
 ];
 
-const impactFacts = [
-  '1 kg plastik atau kertas terpilah mengurangi beban sortir manual.',
-  'Elektronik memiliki nilai poin lebih tinggi karena materialnya kompleks.',
-  'Pemilahan yang konsisten membantu bank sampah mempercepat proses jual kembali material.',
+const tips = [
+  { title: 'Bersihkan sisa makanan', text: 'Kemasan yang bersih lebih mudah diterima pengepul dan ditimbang.' },
+  { title: 'Kelompokkan berdasarkan jenis', text: 'Mencegah kontaminasi antar material saat disimpan.' },
+  { title: 'Simpan di wadah terpisah', text: 'Mempermudah saat jadwal setor atau jemput tiba.' },
 ];
 
-export default function EdukasiPage() {
+const facts = [
+  {
+    label: 'Pemilahan',
+    text: '1 kg plastik atau kertas terpilah mengurangi beban sortir manual di TPS.',
+  },
+  {
+    label: 'Nilai material',
+    text: 'Elektronik punya nilai poin lebih tinggi karena materialnya lebih kompleks.',
+  },
+  {
+    label: 'Volume TPA',
+    text: 'Pemilahan yang konsisten mempercepat material kembali ke rantai produksi.',
+  },
+];
+
+const priceOf = (code: string) => materials.find((material) => material.code === code)?.rate ?? 0;
+
+export default function RisetPage() {
   return (
-    <div>
-      <section className="card pad">
-        <div className="pill">
-          <BookOpen size={16} />
-          Belajar mengelola sampah dengan cara yang sederhana dan berdampak
-        </div>
-        <h2 className="page-title" style={{ marginTop: 18 }}>
-          Edukasi pengelolaan sampah
-        </h2>
-        <p className="page-subtitle">
-          Materi singkat untuk membantu keluarga, komunitas, dan sekolah memahami cara memilah sampah dengan benar.
-        </p>
-      </section>
+    <div className="wrap">
+      <div className="page-head">
+        <h1>Riset material</h1>
+        <p className="lede">Catatan pemilahan dan nilai material untuk rumah tangga, komunitas, dan sekolah.</p>
+      </div>
 
-      <section className="section article-grid">
-        {articles.map((article) => (
-          <article key={article.title} className="article-card">
-            <div className="brand-mark" style={{ width: 48, height: 48, marginBottom: 14 }} aria-hidden="true">
-              {article.icon}
-            </div>
-            <h3>{article.title}</h3>
-            <p>{article.text}</p>
-          </article>
-        ))}
-      </section>
-
-      <section className="section grid-2">
-        <div className="card pad">
-          <div className="section-head">
-            <h2>Panduan pemilahan cepat</h2>
-            <span className="muted">Praktis untuk pemula</span>
-          </div>
-          <div className="list">
-            {sortingGuide.map((guide) => (
-              <div key={guide} className="list-item">
-                <div>{guide}</div>
-                <Scale size={16} color="#10b981" />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="card pad">
-          <div className="section-head">
-            <h2>Tips daur ulang</h2>
-            <span className="muted">Agar material lebih bernilai</span>
-          </div>
-          <div className="list">
-            <div className="list-item">
-              <div>
-                <strong>Bersihkan sisa makanan</strong>
-                <span className="muted">Kemasan yang bersih lebih mudah diterima pengepul.</span>
-              </div>
-              <Sparkles size={16} color="#10b981" />
-            </div>
-            <div className="list-item">
-              <div>
-                <strong>Kelompokkan berdasarkan jenis</strong>
-                <span className="muted">Mencegah kontaminasi antar material.</span>
-              </div>
-              <Sparkles size={16} color="#10b981" />
-            </div>
-            <div className="list-item">
-              <div>
-                <strong>Simpan di wadah terpisah</strong>
-                <span className="muted">Mempermudah saat jadwal setor atau jemput tiba.</span>
-              </div>
-              <Sparkles size={16} color="#10b981" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section card pad">
+      <section className="section" aria-labelledby="notes-heading">
         <div className="section-head">
-          <h2>Fakta impact</h2>
-          <span className="muted">Perubahan kecil, hasil besar</span>
+          <h2 id="notes-heading">Tiga catatan dasar</h2>
+          <p>Mulai dari dapur</p>
         </div>
-        <div className="grid-3">
-          {impactFacts.map((fact) => (
-            <div key={fact} className="stat-card">
-              <div className="stat-label">Impact fact</div>
-              <div className="stat-note" style={{ color: '#d1fae5', fontSize: '1rem', lineHeight: 1.6 }}>
-                {fact}
+        <ol className="article-list">
+          {articles.map((article, index) => (
+            <li className="article" key={article.title}>
+              <span className="article-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3>{article.title}</h3>
+                <p>{article.text}</p>
               </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="section" aria-labelledby="guide-heading">
+        <div className="section-head">
+          <h2 id="guide-heading">Panduan memilah</h2>
+          <p>Harga per kilogram di bursa</p>
+        </div>
+        <table className="ledger guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Material</th>
+              <th scope="col">Contoh yang diterima</th>
+              <th scope="col" className="r">
+                Harga
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {guide.map((row) => (
+              <tr key={row.code}>
+                <th scope="row" className="mat-cell">
+                  <span className="mat-code">{row.code}</span>
+                  {row.name}
+                </th>
+                <td data-label="Contoh">{row.text}</td>
+                <td className="r num" data-label="Harga">
+                  {priceOf(row.code)} poin/kg
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="section" aria-labelledby="tips-heading">
+        <div className="section-head">
+          <h2 id="tips-heading">Tips daur ulang</h2>
+          <p>Agar material lebih bernilai</p>
+        </div>
+        <ol className="steps">
+          {tips.map((tip, index) => (
+            <li className="step" key={tip.title}>
+              <span className="step-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <p className="step-title">{tip.title}</p>
+                <p className="step-text">{tip.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="section" aria-labelledby="facts-heading">
+        <div className="section-head">
+          <h2 id="facts-heading">Fakta dampak</h2>
+          <p>Perubahan kecil, hasil besar</p>
+        </div>
+        <div className="fact-grid">
+          {facts.map((fact) => (
+            <div className="fact" key={fact.label}>
+              <p className="fact-label">{fact.label}</p>
+              <p className="fact-text">{fact.text}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="close-band" aria-labelledby="research-close">
+        <h2 id="research-close">Harga berubah tiap hari. Cek papan sebelum menyetor.</h2>
+        <div className="close-actions">
+          <Link href="/" className="btn btn-line">
+            Lihat papan harga
+          </Link>
+          <Link href="/setor" className="btn btn-text">
+            Jual sampah
+          </Link>
         </div>
       </section>
     </div>

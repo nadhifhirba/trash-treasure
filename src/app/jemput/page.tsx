@@ -1,11 +1,15 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { CalendarDays, Truck, MapPinned } from 'lucide-react';
-import { type WasteType, useTrashTreasureStore } from '@/lib/store';
 import { formatDateTime, wasteLabels } from '@/lib/utils';
+import { type WasteType, useTrashTreasureStore } from '@/lib/store';
+import { materials } from '@/lib/market';
 
-const wasteTypes: WasteType[] = ['plastik', 'kertas', 'logam', 'kaca', 'elektronik'];
+const statusLabels = {
+  dijadwalkan: 'Dijadwalkan',
+  diproses: 'Diproses',
+  selesai: 'Selesai',
+} as const;
 
 export default function JemputPage() {
   const pickups = useTrashTreasureStore((state) => state.pickups);
@@ -15,6 +19,8 @@ export default function JemputPage() {
   const [dateTime, setDateTime] = useState('');
   const [notes, setNotes] = useState('');
   const [selected, setSelected] = useState<WasteType[]>(['plastik', 'kertas']);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
 
   const nextPickups = pickups.slice(0, 5);
   const itemPreview = useMemo(() => selected.map((item) => wasteLabels[item]).join(', '), [selected]);
@@ -27,7 +33,12 @@ export default function JemputPage() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!address || !dateTime || selected.length === 0) return;
+
+    if (!address || !dateTime || selected.length === 0) {
+      setSaved(false);
+      setError('Lengkapi alamat, tanggal, dan minimal satu jenis sampah.');
+      return;
+    }
 
     addPickup({
       address,
@@ -36,6 +47,8 @@ export default function JemputPage() {
       notes,
     });
 
+    setError('');
+    setSaved(true);
     setAddress('');
     setDateTime('');
     setNotes('');
@@ -43,121 +56,146 @@ export default function JemputPage() {
   };
 
   return (
-    <div className="grid-2">
-      <section className="card pad">
-        <div className="pill">
-          <Truck size={16} />
-          Jadwalkan jemput sampah ke rumah atau kantor
-        </div>
-        <h2 className="page-title" style={{ marginTop: 18 }}>
-          Form jadwal jemput
-        </h2>
-        <p className="page-subtitle">
-          Isi alamat, pilih waktu penjemputan, dan tentukan jenis sampah yang siap diambil.
-        </p>
+    <div className="wrap">
+      <div className="page-head">
+        <h1>Order jemput</h1>
+        <p className="lede">Isi alamat dan waktu, tim jemput mengambil sampah terpilah di rumah Anda.</p>
+      </div>
 
-        <form className="form" onSubmit={handleSubmit} style={{ marginTop: 24 }}>
-          <div className="field">
-            <label htmlFor="address">Alamat lengkap</label>
-            <textarea
-              id="address"
-              className="textarea"
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              aria-describedby="address-hint"
-            />
-            <span id="address-hint" className="field-hint">Contoh: Jl. Contoh No. 10, RT 03/RW 05, Kota Bandung</span>
-          </div>
-
-          <div className="form-grid">
+      <div className="split">
+        <section aria-label="Form jadwal jemput">
+          <form className="form" onSubmit={handleSubmit} noValidate>
             <div className="field">
-              <label htmlFor="dateTime">Tanggal & waktu</label>
-              <input
-                id="dateTime"
-                className="input"
-                type="datetime-local"
-                value={dateTime}
-                onChange={(event) => setDateTime(event.target.value)}
+              <label htmlFor="address">Alamat lengkap</label>
+              <textarea
+                id="address"
+                className="textarea"
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+                aria-describedby="address-hint"
+                autoComplete="street-address"
               />
+              <span id="address-hint" className="field-hint">
+                Contoh: Jl. Contoh No. 10, RT 03/RW 05, Kota Bandung.
+              </span>
             </div>
-            <div className="field">
-              <label>Jenis sampah</label>
-              <div className="tag-row">
-                {wasteTypes.map((type) => {
-                  const active = selected.includes(type);
-                  return (
-                    <button
-                      key={type}
-                      type="button"
-                      className={`badge ${active ? 'success' : 'neutral'}`}
-                      onClick={() => toggleWasteType(type)}
-                      aria-pressed={active}
-                    >
-                      {wasteLabels[type]}
-                    </button>
-                  );
-                })}
+
+            <div className="form-row">
+              <div className="field">
+                <label htmlFor="dateTime">Tanggal dan waktu</label>
+                <input
+                  id="dateTime"
+                  className="input"
+                  type="datetime-local"
+                  value={dateTime}
+                  onChange={(event) => setDateTime(event.target.value)}
+                />
               </div>
-            </div>
-          </div>
 
-          <div className="field">
-            <label htmlFor="notes">Catatan tambahan</label>
-            <textarea
-              id="notes"
-              className="textarea"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              aria-describedby="notes-hint"
-            />
-            <span id="notes-hint" className="field-hint">Misalnya: ada kardus besar, akses parkir di depan rumah.</span>
-          </div>
-
-          <div className="helper-box">
-            <strong style={{ display: 'block', marginBottom: 8 }}>
-              <MapPinned size={16} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-              Ringkasan permintaan
-            </strong>
-            <div className="muted">Alamat: {address || '-'}</div>
-            <div className="muted">Waktu: {dateTime ? formatDateTime(new Date(dateTime).toISOString()) : '-'}</div>
-            <div className="muted">Jenis: {itemPreview || '-'}</div>
-          </div>
-
-          <button type="submit" className="button button-primary">
-            Simpan jadwal jemput
-          </button>
-        </form>
-      </section>
-
-      <section className="card pad">
-        <div className="section-head">
-          <h2>Jadwal yang sudah dibuat</h2>
-          <span className="muted">{nextPickups.length} entri</span>
-        </div>
-
-        <div className="list">
-          {nextPickups.map((pickup) => (
-            <div key={pickup.id} className="list-item" style={{ alignItems: 'start' }}>
-              <div>
-                <strong>{pickup.address}</strong>
-                <span className="muted">
-                  <CalendarDays size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-                  {formatDateTime(pickup.date)}
-                </span>
-                <div className="tag-row" style={{ marginTop: 10 }}>
-                  {pickup.items.map((item) => (
-                    <span key={item} className="badge success">
-                      {wasteLabels[item]}
-                    </span>
-                  ))}
+              <fieldset className="picker">
+                <legend className="picker-legend">Jenis sampah</legend>
+                <div className="chip-row">
+                  {materials.map((material) => {
+                    const active = selected.includes(material.type);
+                    return (
+                      <button
+                        key={material.type}
+                        type="button"
+                        className="chip"
+                        onClick={() => toggleWasteType(material.type)}
+                        aria-pressed={active}
+                      >
+                        {material.name}
+                      </button>
+                    );
+                  })}
                 </div>
-                {pickup.notes ? <div className="muted" style={{ marginTop: 10 }}>{pickup.notes}</div> : null}
-              </div>
-              <div className="badge warning">{pickup.status}</div>
+              </fieldset>
             </div>
-          ))}
-        </div>
-      </section>
+
+            <div className="field">
+              <label htmlFor="notes">Catatan tambahan</label>
+              <textarea
+                id="notes"
+                className="textarea"
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                aria-describedby="notes-hint"
+              />
+              <span id="notes-hint" className="field-hint">
+                Misalnya: ada kardus besar, akses parkir di depan rumah.
+              </span>
+            </div>
+
+            <dl className="summary">
+              <div className="summary-row">
+                <dt>Alamat</dt>
+                <dd>{address || '-'}</dd>
+              </div>
+              <div className="summary-row">
+                <dt>Waktu</dt>
+                <dd>{dateTime ? formatDateTime(new Date(dateTime).toISOString()) : '-'}</dd>
+              </div>
+              <div className="summary-row">
+                <dt>Jenis</dt>
+                <dd>{itemPreview || '-'}</dd>
+              </div>
+            </dl>
+
+            {error ? (
+              <p className="alert" role="alert">
+                {error}
+              </p>
+            ) : null}
+
+            <div className="form-submit">
+              <button type="submit" className="btn btn-primary btn-block">
+                Kirim order jemput
+              </button>
+              {saved ? (
+                <p className="alert alert-ok" role="status">
+                  Order jemput tercatat. Lihat di daftar jadwal sebelah ini.
+                </p>
+              ) : (
+                <p className="form-note">Order tersimpan di perangkat ini, tidak dikirim ke server.</p>
+              )}
+            </div>
+          </form>
+        </section>
+
+        <section>
+          <div className="panel-head">
+            <h2>Jadwal jemput</h2>
+            <span>{pickups.length} order</span>
+          </div>
+          {nextPickups.length === 0 ? (
+            <div className="well">
+              <p className="well-title">Belum ada jadwal</p>
+              <p className="well-line">Order pertama Anda akan muncul di sini setelah dikirim.</p>
+            </div>
+          ) : (
+            <ul className="pickup-list">
+              {nextPickups.map((pickup) => (
+                <li className="pickup" key={pickup.id}>
+                  <div className="pickup-top">
+                    <span className="pickup-addr">{pickup.address}</span>
+                    <span className={`status status-${pickup.status}`}>{statusLabels[pickup.status]}</span>
+                  </div>
+                  <span className="pickup-meta">{formatDateTime(pickup.date)}</span>
+                  <div className="pickup-items">
+                    {pickup.items.map((item) => (
+                      <span className="pickup-item" key={item}>
+                        {wasteLabels[item]}
+                      </span>
+                    ))}
+                  </div>
+                  {pickup.notes ? <p className="pickup-notes">{pickup.notes}</p> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
