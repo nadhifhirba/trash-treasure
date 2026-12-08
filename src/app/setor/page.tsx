@@ -3,7 +3,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, MapPinned, Scale } from 'lucide-react';
 import { pointRates, type WasteType, useTrashTreasureStore } from '@/lib/store';
-import { getEstimatedPoints, wasteEmoji, wasteLabels } from '@/lib/utils';
+import { getEstimatedPoints, wasteLabels } from '@/lib/utils';
+import { WasteIcon } from '@/components/WasteIcon';
 
 const wasteTypes: WasteType[] = ['plastik', 'kertas', 'logam', 'kaca', 'elektronik'];
 
@@ -36,9 +37,9 @@ export default function SetorPage() {
           <Scale size={16} />
           Setor sampah dan dapatkan poin secara instan
         </div>
-        <h1 className="page-title" style={{ marginTop: 18, fontSize: '2.5rem' }}>
+        <h2 className="page-title" style={{ marginTop: 18 }}>
           Form setor sampah
-        </h1>
+        </h2>
         <p className="page-subtitle">
           Pilih jenis sampah, masukkan berat, lalu lihat estimasi poin yang akan Anda terima.
         </p>
@@ -53,8 +54,9 @@ export default function SetorPage() {
                   type="button"
                   className={`option-card ${type === item ? 'selected' : ''}`}
                   onClick={() => setType(item)}
+                  aria-pressed={type === item}
                 >
-                  <span className="option-icon">{wasteEmoji[item]}</span>
+                  <span className="option-icon"><WasteIcon type={item} size={20} /></span>
                   <strong>{wasteLabels[item]}</strong>
                   <span className="muted">{pointRates[item]} poin/kg</span>
                 </button>
@@ -73,8 +75,9 @@ export default function SetorPage() {
                 step="0.1"
                 value={weight}
                 onChange={(event) => setWeight(event.target.value)}
-                placeholder="Contoh: 2.5"
+                aria-describedby="weight-hint"
               />
+              <span id="weight-hint" className="field-hint">Contoh: 2.5</span>
             </div>
             <div className="field">
               <label>Estimasi poin</label>

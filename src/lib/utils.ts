@@ -14,14 +14,6 @@ export const wasteLabels: Record<WasteType, string> = {
   elektronik: 'Elektronik',
 };
 
-export const wasteEmoji: Record<WasteType, string> = {
-  plastik: '♻',
-  kertas: '▤',
-  logam: '◼',
-  kaca: '◌',
-  elektronik: '⚡',
-};
-
 export const formatDateTime = (value: string) =>
   new Intl.DateTimeFormat('id-ID', {
     dateStyle: 'medium',

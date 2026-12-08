@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { ArrowRight, Leaf, PackageCheck, Recycle, Sprout, Droplets, TreePine, Wind } from 'lucide-react';
 import { useTrashTreasureStore } from '@/lib/store';
-import { formatDateTime, wasteEmoji, wasteLabels } from '@/lib/utils';
+import { formatDateTime, wasteLabels } from '@/lib/utils';
+import { WasteIcon } from '@/components/WasteIcon';
 
 export default function DashboardPage() {
   const deposits = useTrashTreasureStore((state) => state.deposits);
@@ -23,13 +24,13 @@ export default function DashboardPage() {
           <span className="eco-pill">
             <Sprout size={14} /> Aksi hijau dimulai dari pemilahan sampah
           </span>
-          <h1
+          <p
             className="impact-number text-[#E8F0E6]"
             style={{ fontSize: "clamp(48px, 7vw, 80px)", lineHeight: 0.95 }}
           >
             Sampah punya nilai,{" "}
             <span style={{ color: "#22C55E" }}>bumi punya masa depan</span>
-          </h1>
+          </p>
           <p className="max-w-xl text-[#7D9A7E] leading-relaxed text-base">
             Pantau poin Anda, limbah yang didaur ulang, dan dampak lingkungan yang sudah tercapai.
           </p>
@@ -46,7 +47,7 @@ export default function DashboardPage() {
       </section>
 
       {/* ═══ IMPACT STATS ═══ */}
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-3" aria-label="Ringkasan dampak">
         <div className="nature-card text-center">
           <Droplets size={28} className="mx-auto mb-3 text-[#7DD3FC]" />
           <p className="impact-number text-[#22C55E]" style={{ fontSize: "52px" }}>
@@ -87,8 +88,9 @@ export default function DashboardPage() {
               recentDeposits.map((d) => (
                 <div key={d.id} className="deposit-item">
                   <div>
-                    <span className="text-sm font-semibold text-[#E8F0E6]">
-                      {wasteEmoji[d.type]} {wasteLabels[d.type]}
+                    <span className="flex items-center gap-2 text-sm font-semibold text-[#E8F0E6]">
+                      <WasteIcon type={d.type} size={16} className="text-[#22C55E]" />
+                      {wasteLabels[d.type]}
                     </span>
                     <p className="text-xs text-[#7D9A7E]">
                       {d.weight_kg.toFixed(1)} kg · {formatDateTime(d.date)}
@@ -132,9 +134,9 @@ export default function DashboardPage() {
       </section>
 
       {/* ═══ BOTTOM CTA ═══ */}
-      <section className="cta-section">
+      <section className="cta-section" aria-labelledby="cta-heading">
         <Wind size={36} className="mx-auto mb-4 text-[#4ADE80]" />
-        <p className="impact-number text-white" style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>
+        <p id="cta-heading" className="impact-number text-white" style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>
           Setiap kilogram berarti
         </p>
         <p className="mx-auto mt-3 max-w-md text-sm text-green-200">

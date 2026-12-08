@@ -40,9 +40,9 @@ export default function EdukasiPage() {
           <BookOpen size={16} />
           Belajar mengelola sampah dengan cara yang sederhana dan berdampak
         </div>
-        <h1 className="page-title" style={{ marginTop: 18, fontSize: '2.7rem' }}>
+        <h2 className="page-title" style={{ marginTop: 18 }}>
           Edukasi pengelolaan sampah
-        </h1>
+        </h2>
         <p className="page-subtitle">
           Materi singkat untuk membantu keluarga, komunitas, dan sekolah memahami cara memilah sampah dengan benar.
         </p>
@@ -51,7 +51,7 @@ export default function EdukasiPage() {
       <section className="section article-grid">
         {articles.map((article) => (
           <article key={article.title} className="article-card">
-            <div className="brand-mark" style={{ width: 48, height: 48, marginBottom: 14 }}>
+            <div className="brand-mark" style={{ width: 48, height: 48, marginBottom: 14 }} aria-hidden="true">
               {article.icon}
             </div>
             <h3>{article.title}</h3>

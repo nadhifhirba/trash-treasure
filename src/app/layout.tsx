@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Amatic_SC, Cabin } from 'next/font/google';
@@ -20,14 +20,21 @@ export const metadata: Metadata = {
   description: 'Sampah punya nilai. Setor, kumpulkan poin, lindungi bumi.',
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0A1A0E',
+};
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="id" className="dark" suppressHydrationWarning>
       <body className={`${amatic.variable} ${cabin.variable} bg-[#0A1A0E] text-[#E8F0E6] antialiased`}>
+        <a href="#main" className="skip-link">Langsung ke konten</a>
         <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-4 sm:px-6">
           <header className="sticky top-3 z-40 mb-8 rounded-2xl border border-[#1E3D26] bg-[#0F2414]/90 px-5 py-3 backdrop-blur-xl">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <Link href="/" className="flex items-center gap-3 no-underline">
+              <Link href="/" className="flex items-center gap-3 no-underline" aria-label="Trash Treasure, kembali ke dashboard">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#166534] text-white">
                   <Recycle size={20} />
                 </span>
@@ -38,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                   <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#22C55E]">Waste bank digital</p>
                 </div>
               </Link>
-              <nav className="flex flex-wrap gap-1">
+              <nav className="flex flex-wrap gap-1" aria-label="Navigasi utama">
                 {[
                   { href: '/', label: 'Dashboard' },
                   { href: '/setor', label: 'Setor' },
@@ -56,7 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               </nav>
             </div>
           </header>
-          <main className="flex-1">{children}</main>
+          <main id="main" tabIndex={-1} className="flex-1">{children}</main>
         </div>
       </body>
     </html>

@@ -49,9 +49,9 @@ export default function JemputPage() {
           <Truck size={16} />
           Jadwalkan jemput sampah ke rumah atau kantor
         </div>
-        <h1 className="page-title" style={{ marginTop: 18, fontSize: '2.5rem' }}>
+        <h2 className="page-title" style={{ marginTop: 18 }}>
           Form jadwal jemput
-        </h1>
+        </h2>
         <p className="page-subtitle">
           Isi alamat, pilih waktu penjemputan, dan tentukan jenis sampah yang siap diambil.
         </p>
@@ -64,8 +64,9 @@ export default function JemputPage() {
               className="textarea"
               value={address}
               onChange={(event) => setAddress(event.target.value)}
-              placeholder="Jl. Contoh No. 10, RT 03/RW 05, Kota Bandung"
+              aria-describedby="address-hint"
             />
+            <span id="address-hint" className="field-hint">Contoh: Jl. Contoh No. 10, RT 03/RW 05, Kota Bandung</span>
           </div>
 
           <div className="form-grid">
@@ -90,6 +91,7 @@ export default function JemputPage() {
                       type="button"
                       className={`badge ${active ? 'success' : 'neutral'}`}
                       onClick={() => toggleWasteType(type)}
+                      aria-pressed={active}
                     >
                       {wasteLabels[type]}
                     </button>
@@ -106,8 +108,9 @@ export default function JemputPage() {
               className="textarea"
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              placeholder="Misalnya: ada kardus besar, akses parkir di depan rumah, dll."
+              aria-describedby="notes-hint"
             />
+            <span id="notes-hint" className="field-hint">Misalnya: ada kardus besar, akses parkir di depan rumah.</span>
           </div>
 
           <div className="helper-box">
