@@ -36,18 +36,18 @@ const format = (date: Date) => date.toISOString();
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 const seedDeposits: Deposit[] = [
-  { id: 'dep-1', userId: 'user-001', type: 'plastik', weight_kg: 2.4, points: 120, date: format(new Date('2026-04-30T08:15:00Z')), status: 'selesai' },
-  { id: 'dep-2', userId: 'user-001', type: 'kertas', weight_kg: 3, points: 120, date: format(new Date('2026-05-01T06:40:00Z')), status: 'selesai' },
-  { id: 'dep-3', userId: 'user-001', type: 'logam', weight_kg: 1.5, points: 120, date: format(new Date('2026-05-01T09:30:00Z')), status: 'diproses' },
-  { id: 'dep-4', userId: 'user-001', type: 'kaca', weight_kg: 2, points: 60, date: format(new Date('2026-05-01T12:10:00Z')), status: 'selesai' },
-  { id: 'dep-5', userId: 'user-001', type: 'elektronik', weight_kg: 1.1, points: 110, date: format(new Date('2026-05-01T16:25:00Z')), status: 'menunggu' },
+  { id: 'dep-1', userId: 'user-001', type: 'plastik', weight_kg: 2.4, points: 120, date: format(new Date('2026-12-02T08:15:00Z')), status: 'selesai' },
+  { id: 'dep-2', userId: 'user-001', type: 'kertas', weight_kg: 3, points: 120, date: format(new Date('2026-12-04T06:40:00Z')), status: 'selesai' },
+  { id: 'dep-3', userId: 'user-001', type: 'logam', weight_kg: 1.5, points: 120, date: format(new Date('2026-12-06T09:30:00Z')), status: 'diproses' },
+  { id: 'dep-4', userId: 'user-001', type: 'kaca', weight_kg: 2, points: 60, date: format(new Date('2026-12-07T12:10:00Z')), status: 'selesai' },
+  { id: 'dep-5', userId: 'user-001', type: 'elektronik', weight_kg: 1.1, points: 110, date: format(new Date('2026-12-08T16:25:00Z')), status: 'menunggu' },
 ];
 
 const seedPickups: Pickup[] = [
   {
     id: 'pick-1',
     address: 'Jl. Melati No. 12, Bandung',
-    date: format(new Date('2026-05-03T07:30:00Z')),
+    date: format(new Date('2026-12-11T07:30:00Z')),
     items: ['plastik', 'kertas'],
     notes: 'Mohon hubungi 10 menit sebelum tiba',
     status: 'dijadwalkan',
@@ -55,7 +55,7 @@ const seedPickups: Pickup[] = [
   {
     id: 'pick-2',
     address: 'Perumahan Asri Blok C-8, Cimahi',
-    date: format(new Date('2026-05-02T10:00:00Z')),
+    date: format(new Date('2026-12-10T10:00:00Z')),
     items: ['logam', 'elektronik'],
     notes: 'Ada 2 karung kecil dan 1 printer rusak',
     status: 'diproses',

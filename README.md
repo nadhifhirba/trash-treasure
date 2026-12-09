@@ -1,15 +1,15 @@
-# Trash Exchange
+# Bursa Sampah
 
 Sampah rumah tangga dinilai seperti komoditas: papan harga per material, saldo poin, dan order jemput dalam satu tempat.
 
-![Papan harga Trash Exchange](public/readme/hero.png)
+![Papan harga Bursa Sampah](public/readme/hero.png)
 
 **Live:** https://trash-treasure-nine.vercel.app
 
 ## What it does
 
-- **Bursa** — papan harga lima material (plastik, kertas, logam, kaca, elektronik), perubahan pekan ini, dan nilai setoran Anda per material.
-- **Jual** — pilih material, isi berat, lihat nilai order sebelum setoran dicatat.
+- **Papan harga** — papan harga lima material (plastik, kertas, logam, kaca, elektronik), perubahan pekan ini, dan nilai setoran Anda per material.
+- **Jual sampah** — tombol Jual di tiap baris papan membuka tiket order; nilai poin terhitung langsung.
 - **Jemput** — order penjemputan dengan alamat, waktu, daftar material, dan status order.
 - **Riset** — panduan memilah, tips daur ulang, dan fakta dampak.
 
@@ -21,7 +21,7 @@ Front-end prototype. Semua state ada di Zustand di browser, jadi **muat ulang ha
 
 ## Stack
 
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Space Mono + JetBrains Mono via `next/font`
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Manrope + IBM Plex Mono via `next/font`
 
 ## Run locally
 

@@ -142,16 +142,10 @@ export default function RisetPage() {
         </div>
       </section>
 
-      <section className="close-band" aria-labelledby="research-close">
-        <h2 id="research-close">Harga berubah tiap hari. Cek papan sebelum menyetor.</h2>
-        <div className="close-actions">
-          <Link href="/" className="btn btn-line">
-            Lihat papan harga
-          </Link>
-          <Link href="/setor" className="btn btn-text">
-            Jual sampah
-          </Link>
-        </div>
+      <section className="section">
+        <Link href="/" className="btn btn-primary">
+          Buka papan harga
+        </Link>
       </section>
     </div>
   );

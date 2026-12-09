@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { changeAria, changeGlyph, changeText, materials, toneOf } from '@/lib/market';
 import { Sparkline } from './Sparkline';
 
@@ -6,9 +7,9 @@ export function PriceBoard() {
     <section className="board" aria-labelledby="board-heading">
       <div className="board-head">
         <h2 id="board-heading" className="board-title">
-          Papan harga, hari ini
+          Papan harga, 9 Des 2026
         </h2>
-        <span className="board-meta">Poin per kg</span>
+        <span className="board-meta">Poin per kg, perubahan dari kemarin</span>
       </div>
       <table className="board-table">
         <colgroup>
@@ -16,19 +17,17 @@ export function PriceBoard() {
           <col className="col-price" />
           <col className="col-chg" />
           <col className="col-trend" />
+          <col className="col-act" />
         </colgroup>
         <caption className="sr-only">Harga per kilogram setiap material, dalam poin</caption>
         <thead>
           <tr>
             <th scope="col">Material</th>
+            <th scope="col">Harga</th>
+            <th scope="col">Hari ini</th>
+            <th scope="col">7 hari</th>
             <th scope="col" className="r">
-              Harga
-            </th>
-            <th scope="col" className="r">
-              Perubahan
-            </th>
-            <th scope="col" className="r">
-              7 hari
+              <span className="sr-only">Aksi</span>
             </th>
           </tr>
         </thead>
@@ -41,11 +40,11 @@ export function PriceBoard() {
                   <span className="mat-code">{material.code}</span>
                   <span className="mat-name">{material.name}</span>
                 </th>
-                <td className="price r">
+                <td className="price">
                   {material.rate}
                   <span className="unit">poin/kg</span>
                 </td>
-                <td className="chg-cell r">
+                <td className="chg-cell">
                   <span className={`chg ${tone}`} aria-label={changeAria(material.change)}>
                     <span aria-hidden="true">{changeGlyph(material.change)} </span>
                     {changeText(material.change)}
@@ -54,15 +53,21 @@ export function PriceBoard() {
                 <td className="trend-cell">
                   <Sparkline values={material.week} tone={tone} />
                 </td>
+                <td className="act-cell">
+                  <Link
+                    href={`/setor?material=${material.type}`}
+                    className="btn btn-primary"
+                    aria-label={`Jual ${material.name}`}
+                  >
+                    Jual
+                  </Link>
+                </td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      <div className="board-foot">
-        <span>7 hari terakhir</span>
-        <span>Contoh</span>
-      </div>
+      <p className="board-foot">Tekan Jual untuk membuka tiket order dengan material terpilih.</p>
     </section>
   );
 }

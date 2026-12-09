@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const links = [
-  { href: '/', label: 'Bursa' },
+  { href: '/', label: 'Harga' },
   { href: '/setor', label: 'Jual' },
   { href: '/jemput', label: 'Jemput' },
   { href: '/edukasi', label: 'Riset' },
@@ -16,9 +16,9 @@ export function SiteHeader() {
   return (
     <header className="bar">
       <div className="bar-inner">
-        <Link href="/" className="brand" aria-label="Trash Exchange, kembali ke bursa">
+        <Link href="/" className="brand" aria-label="Bursa Sampah, kembali ke papan harga">
+          <span className="brand-name">Bursa Sampah</span>
           <span className="brand-mark" aria-hidden="true" />
-          <span className="brand-name">Trash Exchange</span>
         </Link>
         <nav className="nav" aria-label="Navigasi utama">
           {links.map((link) => (

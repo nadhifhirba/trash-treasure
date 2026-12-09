@@ -58,7 +58,7 @@ export default function JemputPage() {
   return (
     <div className="wrap">
       <div className="page-head">
-        <h1>Order jemput</h1>
+        <h1>Jemput sampah</h1>
         <p className="lede">Isi alamat dan waktu, tim jemput mengambil sampah terpilah di rumah Anda.</p>
       </div>
 
@@ -76,7 +76,7 @@ export default function JemputPage() {
                 autoComplete="street-address"
               />
               <span id="address-hint" className="field-hint">
-                Contoh: Jl. Contoh No. 10, RT 03/RW 05, Kota Bandung.
+                Contoh: Jl. Cihampelas No. 10, RT 03/RW 05, Kota Bandung.
               </span>
             </div>
 
@@ -150,11 +150,11 @@ export default function JemputPage() {
 
             <div className="form-submit">
               <button type="submit" className="btn btn-primary btn-block">
-                Kirim order jemput
+                Jadwalkan jemput
               </button>
               {saved ? (
                 <p className="alert alert-ok" role="status">
-                  Order jemput tercatat. Lihat di daftar jadwal sebelah ini.
+                  Jemput sampah tercatat. Lihat di daftar jadwal sebelah ini.
                 </p>
               ) : (
                 <p className="form-note">Order tersimpan di perangkat ini, tidak dikirim ke server.</p>

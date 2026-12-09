@@ -13,6 +13,9 @@ const statusLabels = {
   selesai: 'Selesai',
 } as const;
 
+const POINT_RUPIAH = 10;
+const REDEEM_MIN = 500;
+
 export default function BursaPage() {
   const deposits = useTrashTreasureStore((state) => state.deposits);
   const userPoints = useTrashTreasureStore((state) => state.userPoints);
@@ -24,11 +27,10 @@ export default function BursaPage() {
     return { ...material, kg, value: Math.round(kg * material.rate) };
   });
   const totalKg = positions.reduce((sum, position) => sum + position.kg, 0);
-  const savedTrees = Math.max(1, Math.round(totalKg / 12));
-  const co2SavedKg = Math.round(totalKg * 1.8);
   const recent = [...deposits]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 5);
+  const redeemable = userPoints >= REDEEM_MIN;
 
   return (
     <>
@@ -38,21 +40,24 @@ export default function BursaPage() {
         <div className="hero">
           <div className="hero-copy">
             <h1 className="rise">Sampah punya harga. Harganya bergerak.</h1>
-            <p className="lede rise">Setor per kilogram, poin masuk saldo seperti hasil jual.</p>
-            <div className="hero-actions rise">
-              <Link href="/setor" className="btn btn-primary">
-                Jual sampah
-              </Link>
-              <Link href="/jemput" className="btn btn-text">
-                Jadwalkan jemput
-              </Link>
-            </div>
-            <p className="hero-note">
-              Harga per kilogram dalam poin. Angka di halaman ini contoh, bukan penawaran.
+            <p className="lede rise">Pilih material di papan, tekan Jual, poin masuk saldo seperti hasil transaksi.</p>
+          </div>
+          <div className="wallet rise">
+            <span className="wallet-label">Saldo Anda</span>
+            <p className="wallet-value">
+              {formatNumber(userPoints)}
+              <small>poin</small>
+            </p>
+            <p className="wallet-note">
+              1 poin = Rp {POINT_RUPIAH}, setara Rp {formatNumber(userPoints * POINT_RUPIAH)}.{' '}
+              {redeemable
+                ? `Bisa ditukar tunai di TPS mulai ${REDEEM_MIN} poin.`
+                : `Tukar tunai di TPS mulai ${REDEEM_MIN} poin.`}
             </p>
           </div>
-          <PriceBoard />
         </div>
+
+        <PriceBoard />
       </div>
 
       <div className="wrap">
@@ -63,67 +68,41 @@ export default function BursaPage() {
               {formatKg(totalKg)} dari {deposits.length} setoran
             </p>
           </div>
-          <div className="position">
-            <div className="balance">
-              <span className="balance-label">Saldo</span>
-              <p className="balance-value">
-                {formatNumber(userPoints)}
-                <span className="balance-unit">poin</span>
-              </p>
-              <p className="balance-note">
-                Dari setoran yang sudah selesai dan yang masih diproses di bursa.
-              </p>
-              <dl className="balance-meta">
-                <div>
-                  <dt>Total dinilai</dt>
-                  <dd>{formatKg(totalKg)} dari {deposits.length} setoran</dd>
-                </div>
-                <div>
-                  <dt>Pohon setara</dt>
-                  <dd>{savedTrees}</dd>
-                </div>
-                <div>
-                  <dt>CO₂ dihindari</dt>
-                  <dd>{co2SavedKg} kg</dd>
-                </div>
-              </dl>
-            </div>
-            <table className="ledger">
-              <thead>
-                <tr>
-                  <th scope="col">Material</th>
-                  <th scope="col" className="r">
-                    Total
+          <table className="ledger">
+            <thead>
+              <tr>
+                <th scope="col">Material</th>
+                <th scope="col" className="r">
+                  Total
+                </th>
+                <th scope="col" className="r">
+                  Harga
+                </th>
+                <th scope="col" className="r">
+                  Nilai
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {positions.map((position) => (
+                <tr key={position.type}>
+                  <th scope="row" className="mat-cell">
+                    <span className="mat-code">{position.code}</span>
+                    {position.name}
                   </th>
-                  <th scope="col" className="r">
-                    Harga
-                  </th>
-                  <th scope="col" className="r">
-                    Nilai
-                  </th>
+                  <td className="r num" data-label="Total">
+                    {formatKg(position.kg)}
+                  </td>
+                  <td className="r num" data-label="Harga">
+                    {position.rate}
+                  </td>
+                  <td className="r num" data-label="Nilai">
+                    {formatNumber(position.value)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {positions.map((position) => (
-                  <tr key={position.type}>
-                    <th scope="row" className="mat-cell">
-                      <span className="mat-code">{position.code}</span>
-                      {position.name}
-                    </th>
-                    <td className="r num" data-label="Total">
-                      {formatKg(position.kg)}
-                    </td>
-                    <td className="r num" data-label="Harga">
-                      {position.rate}
-                    </td>
-                    <td className="r num" data-label="Nilai">
-                      {formatNumber(position.value)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </section>
       </div>
 
@@ -136,7 +115,10 @@ export default function BursaPage() {
           {recent.length === 0 ? (
             <div className="well">
               <p className="well-title">Belum ada transaksi</p>
-              <p className="well-line">Setoran pertama Anda akan muncul di sini setelah dicatat.</p>
+              <p className="well-line">
+                Setoran pertama Anda muncul di sini setelah dicatat.{' '}
+                <Link href="/setor">Buka tiket jual</Link>.
+              </p>
             </div>
           ) : (
             <table className="ledger">
@@ -177,41 +159,6 @@ export default function BursaPage() {
               </tbody>
             </table>
           )}
-        </section>
-      </div>
-
-      <div className="wrap">
-        <section className="section" aria-labelledby="why-heading">
-          <div className="section-head">
-            <h2 id="why-heading">Kenapa ini penting</h2>
-            <p>Tiga alasan bursa sampah</p>
-          </div>
-          <div className="fact-grid">
-            <div className="fact">
-              <h3>Kurangi sampah tercampur</h3>
-              <p className="fact-text">Pemilahan dari rumah memudahkan proses daur ulang di TPS.</p>
-            </div>
-            <div className="fact">
-              <h3>Nilai ekonomi bertambah</h3>
-              <p className="fact-text">Sampah terpilah tercatat sebagai poin yang bisa dilihat tiap hari.</p>
-            </div>
-            <div className="fact">
-              <h3>Budaya hijau keluarga</h3>
-              <p className="fact-text">Anak-anak belajar kebiasaan memilah yang berkelanjutan.</p>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div className="wrap">
-        <section className="close-band" aria-labelledby="close-heading">
-          <h2 id="close-heading">Setiap kilogram punya harga hari ini.</h2>
-          <div className="close-actions">
-            <Link href="/setor" className="btn btn-primary">
-              Jual sampah
-            </Link>
-            <p className="small">Setoran diterima di Jl. Hijau Lestari No. 21, Bandung.</p>
-          </div>
         </section>
       </div>
     </>
