@@ -9,7 +9,7 @@ const keys = [
   { href: '/', label: 'Harga' },
   { href: '/setor', label: 'Jual' },
   { href: '/jemput', label: 'Jemput' },
-  { href: '/edukasi', label: 'Riset' },
+  { href: '/edukasi', label: 'Bahan' },
 ];
 
 export function Keys() {
@@ -19,7 +19,7 @@ export function Keys() {
   return (
     <header className="keys">
       <span className="key key-mark">
-        Bursa Sampah<span className="cursor" aria-hidden="true" />
+        <span className="plate">Bursa Sampah</span>
       </span>
       <nav className="keys-nav" aria-label="Navigasi utama">
         {keys.map((key) => (
@@ -35,7 +35,7 @@ export function Keys() {
       </nav>
       <p className="key key-saldo">
         <span>Saldo</span>
-        <span className="fig">{formatNumber(saldo)}</span>
+        <span className="fig">{formatNumber(saldo)} poin</span>
       </p>
     </header>
   );

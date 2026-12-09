@@ -11,11 +11,11 @@ type Material = {
 };
 
 const codes: Record<WasteType, string> = {
-  plastik: 'PET',
-  kertas: 'PAP',
-  logam: 'AL',
-  kaca: 'GLS',
-  elektronik: 'ELE',
+  plastik: '01',
+  kertas: '02',
+  logam: '03',
+  kaca: '04',
+  elektronik: '05',
 };
 
 const weeks: Record<WasteType, number[]> = {

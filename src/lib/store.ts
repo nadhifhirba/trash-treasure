@@ -37,10 +37,10 @@ const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toSt
 
 const seedDeposits: Deposit[] = [
   { id: 'dep-1', userId: 'user-001', type: 'plastik', weight_kg: 2.4, points: 120, date: format(new Date('2026-12-02T08:15:00Z')), status: 'selesai' },
-  { id: 'dep-2', userId: 'user-001', type: 'kertas', weight_kg: 3, points: 120, date: format(new Date('2026-12-04T06:40:00Z')), status: 'selesai' },
-  { id: 'dep-3', userId: 'user-001', type: 'logam', weight_kg: 1.5, points: 120, date: format(new Date('2026-12-06T09:30:00Z')), status: 'diproses' },
-  { id: 'dep-4', userId: 'user-001', type: 'kaca', weight_kg: 2, points: 60, date: format(new Date('2026-12-07T12:10:00Z')), status: 'selesai' },
-  { id: 'dep-5', userId: 'user-001', type: 'elektronik', weight_kg: 1.1, points: 110, date: format(new Date('2026-12-08T16:25:00Z')), status: 'menunggu' },
+  { id: 'dep-2', userId: 'user-001', type: 'kertas', weight_kg: 3.2, points: 128, date: format(new Date('2026-12-04T06:40:00Z')), status: 'selesai' },
+  { id: 'dep-3', userId: 'user-001', type: 'logam', weight_kg: 1.7, points: 136, date: format(new Date('2026-12-06T08:30:00Z')), status: 'diproses' },
+  { id: 'dep-4', userId: 'user-001', type: 'kaca', weight_kg: 2, points: 60, date: format(new Date('2026-12-07T05:10:00Z')), status: 'selesai' },
+  { id: 'dep-5', userId: 'user-001', type: 'elektronik', weight_kg: 1.1, points: 110, date: format(new Date('2026-12-08T07:25:00Z')), status: 'menunggu' },
 ];
 
 const seedPickups: Pickup[] = [
@@ -55,7 +55,7 @@ const seedPickups: Pickup[] = [
   {
     id: 'pick-2',
     address: 'Perumahan Asri Blok C-8, Cimahi',
-    date: format(new Date('2026-12-10T10:00:00Z')),
+    date: format(new Date('2026-12-09T03:00:00Z')),
     items: ['logam', 'elektronik'],
     notes: 'Ada 2 karung kecil dan 1 printer rusak',
     status: 'diproses',
@@ -73,7 +73,7 @@ type Store = {
 export const useTrashTreasureStore = create<Store>((set) => ({
   deposits: seedDeposits,
   pickups: seedPickups,
-  userPoints: seedDeposits.reduce((sum, deposit) => sum + deposit.points, 0),
+  userPoints: seedDeposits.filter((deposit) => deposit.status !== 'menunggu').reduce((sum, deposit) => sum + deposit.points, 0),
   addDeposit: ({ userId, type, weight_kg, status = 'menunggu' }) => {
     const points = Math.round(weight_kg * pointRates[type]);
     const newDeposit: Deposit = {
@@ -88,7 +88,6 @@ export const useTrashTreasureStore = create<Store>((set) => ({
 
     set((state) => ({
       deposits: [newDeposit, ...state.deposits],
-      userPoints: state.userPoints + points,
     }));
 
     return newDeposit;

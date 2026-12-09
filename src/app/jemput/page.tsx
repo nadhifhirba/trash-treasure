@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { codeOf, materials } from '@/lib/market';
+import { useEffect, useState, type FormEvent } from 'react';
+import { materials } from '@/lib/market';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
 import { formatDateTime, wasteLabels } from '@/lib/utils';
+
+const slots = ['08.00', '10.00', '13.00', '15.00'];
 
 const statusLabels = {
   dijadwalkan: 'Dijadwalkan',
@@ -16,15 +18,23 @@ export default function JemputPage() {
   const addPickup = useTrashTreasureStore((state) => state.addPickup);
 
   const [address, setAddress] = useState('');
-  const [dateTime, setDateTime] = useState('');
+  const [day, setDay] = useState('');
+  const [slot, setSlot] = useState('');
+  const [today, setToday] = useState('2026-12-09');
   const [notes, setNotes] = useState('');
   const [selected, setSelected] = useState<WasteType[]>(['plastik', 'kertas']);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
 
+  useEffect(() => {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    setToday(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+  }, []);
+
   const missing = [
     address.trim() ? '' : 'alamat',
-    dateTime ? '' : 'waktu',
+    day && slot ? '' : 'tanggal dan jam',
     selected.length ? '' : 'jenis sampah',
   ].filter(Boolean);
 
@@ -40,11 +50,12 @@ export default function JemputPage() {
       setError(`Belum lengkap: ${missing.join(', ')}.`);
       return;
     }
-    addPickup({ address: address.trim(), date: new Date(dateTime).toISOString(), items: selected, notes: notes.trim() });
+    addPickup({ address: address.trim(), date: new Date(`${day}T${slot.replace('.', ':')}`).toISOString(), items: selected, notes: notes.trim() });
     setError('');
     setSaved(true);
     setAddress('');
-    setDateTime('');
+    setDay('');
+    setSlot('');
     setNotes('');
     setSelected(['plastik', 'kertas']);
   };
@@ -57,7 +68,7 @@ export default function JemputPage() {
             Jemput sampah
           </h1>
           <p className="lede">
-            Lebih dari 10 kg? Truk kami datang, timbang di tempat.
+            Lebih dari 10 kg? Jadwalkan jemputan, ditimbang di tempat.
           </p>
         </div>
 
@@ -81,22 +92,41 @@ export default function JemputPage() {
           </div>
           <div className="sheet-row">
             <label htmlFor="when" className="field-label">
-              Waktu
+              Tanggal dan jam
             </label>
-            <input
-              id="when"
-              className="field"
-              type="datetime-local"
-              min="2026-12-09T08:00"
-              value={dateTime}
-              onChange={(event) => {
-                setDateTime(event.target.value);
-                setSaved(false);
-              }}
-            />
+            <div className="when-pick">
+              <input
+                id="when"
+                className="field field-date fig"
+                type="date"
+                min={today}
+                value={day}
+                onChange={(event) => {
+                  setDay(event.target.value);
+                  setSaved(false);
+                }}
+              />
+              <div className="toggles" role="group" aria-label="Jam jemput, sesi 08.00 sampai 16.00 WIB">
+                {slots.map((time) => (
+                  <button
+                    type="button"
+                    key={time}
+                    className="toggle fig"
+                    aria-pressed={slot === time}
+                    onClick={() => {
+                      setSlot(time);
+                      setSaved(false);
+                    }}
+                  >
+                    {slot === time ? '✓ ' : ''}
+                    {time}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
           <fieldset className="sheet-row">
-            <legend className="field-label">Jenis</legend>
+            <legend className="field-label">Jenis sampah, boleh lebih dari satu</legend>
             <div className="toggles">
               {materials.map((material) => (
                 <button
@@ -106,7 +136,8 @@ export default function JemputPage() {
                   aria-pressed={selected.includes(material.type)}
                   onClick={() => toggle(material.type)}
                 >
-                  <span className="code">{material.code}</span> {material.name}
+                  {selected.includes(material.type) ? '✓ ' : ''}
+                  {material.name}
                 </button>
               ))}
             </div>
@@ -125,10 +156,11 @@ export default function JemputPage() {
             />
           </div>
           <div className="sheet-row sheet-send">
-            <span className="field-label">Kirim</span>
+            <span className="field-label">Pesan</span>
             <div>
+              <p className="note">Pesanan belum terkirim ke petugas, hanya tercatat di HP ini.</p>
               <button type="submit" className="go">
-                Pesan jemput
+                Catat jadwal jemput
               </button>
               {error ? (
                 <p className="note note-bad" role="alert">
@@ -137,8 +169,8 @@ export default function JemputPage() {
               ) : (
                 <p className={saved ? 'filled' : 'note'} role="status">
                   {saved
-                    ? 'Jemput tercatat. Jadwalnya ada di baris paling atas di bawah.'
-                    : 'Tersimpan di perangkat ini, tidak dikirim ke server.'}
+                    ? 'Jadwal tercatat. Lihat daftar jadwal di bawah.'
+                    : 'Jam jemput hanya dalam sesi 08.00 sampai 16.00 WIB. Di bawah 10 kg, antar sendiri ke TPS.'}
                 </p>
               )}
             </div>
@@ -146,7 +178,7 @@ export default function JemputPage() {
         </form>
       </section>
 
-      <section className="grid rows-block" aria-labelledby="schedule-heading">
+      <section className="grid rows-block at-main" aria-labelledby="schedule-heading">
         <div className="rail">
           <h2 id="schedule-heading">Jadwal jemput</h2>
           <p>{pickups.length} pesanan</p>
@@ -155,7 +187,9 @@ export default function JemputPage() {
           <p className="rows empty">Belum ada jadwal. Pesanan pertama muncul di sini.</p>
         ) : (
           <ol className="rows">
-            {pickups.map((pickup) => (
+            {[...pickups]
+              .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+              .map((pickup) => (
               <li className="row pickup-row" key={pickup.id}>
                 <span className="when">{formatDateTime(pickup.date)}</span>
                 <span className="pickup-where">
@@ -163,11 +197,7 @@ export default function JemputPage() {
                   {pickup.notes ? <span className="muted">{pickup.notes}</span> : null}
                 </span>
                 <span className="pickup-what">
-                  {pickup.items.map((item) => (
-                    <span key={item} title={wasteLabels[item]}>
-                      {codeOf(item)}
-                    </span>
-                  ))}
+                  {pickup.items.map((item) => wasteLabels[item]).join(', ')}
                 </span>
                 <span className={`r state state-${pickup.status}`}>{statusLabels[pickup.status]}</span>
               </li>

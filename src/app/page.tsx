@@ -25,6 +25,7 @@ const statusLabels = {
 export default function HargaPage() {
   const deposits = useTrashTreasureStore((state) => state.deposits);
   const saldo = useTrashTreasureStore((state) => state.userPoints);
+  const waiting = deposits.filter((deposit) => deposit.status === 'menunggu').reduce((sum, deposit) => sum + deposit.points, 0);
   const [type, setType] = useState<WasteType>('logam');
   const ticket = useTicket(type);
   const [fresh, setFresh] = useState(false);
@@ -47,6 +48,10 @@ export default function HargaPage() {
   const pick = (kind: WasteType) => {
     setType(kind);
     ticket.clear();
+    if (window.innerWidth <= 820) {
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('ticket-heading')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    }
   };
 
   return (
@@ -100,34 +105,35 @@ export default function HargaPage() {
             {ticket.problem || `Maksimal ${MAX_KG} kg sekali antar. Pakai koma: 2,5.`}
           </p>
           <p className="ticket-total">
-            <span>Masuk saldo</span>
-            <span className="fig">+{formatNumber(ticket.estimate)}</span>
+            <span>Setelah ditimbang</span>
+            <span className="fig">+{formatNumber(ticket.estimate)} poin</span>
           </p>
+          <p className="note">Pesanan belum terkirim ke petugas, hanya tercatat di HP ini.</p>
           <button type="submit" className="go" disabled={!ticket.valid}>
-            Jual {ticket.valid ? formatKg(ticket.kg) : ''}
+            Buat tiket {ticket.valid ? formatKg(ticket.kg) : ''} {quote.name.toLowerCase()}
           </button>
           <p className="note" role="status">
             {ticket.filled
-              ? `Tercatat. +${formatNumber(ticket.filled.points)} poin, menunggu timbang di TPS. Saldo sekarang ${formatNumber(saldo)}.`
+              ? `Tiket tercatat, +${formatNumber(ticket.filled.points)} poin menunggu timbang di TPS. Saldo tetap ${formatNumber(saldo)} poin sampai ditimbang.`
               : saldo >= REDEEM_MIN
                 ? `Saldo ${formatNumber(saldo)} poin bisa ditukar Rp ${formatNumber(saldo * POINT_RUPIAH)} tunai di TPS.`
-                : `Tukar tunai di TPS mulai ${REDEEM_MIN} poin. 1 poin = Rp ${POINT_RUPIAH}.`}
+                : `Saldo ${formatNumber(saldo)} poin, tukar tunai di TPS mulai ${REDEEM_MIN} poin (1 poin = Rp ${POINT_RUPIAH}).${waiting ? ` Menunggu timbang: ${formatNumber(waiting)} poin.` : ''}`}
           </p>
         </form>
       </section>
 
       <section className="grid rows-block" aria-labelledby="board-heading">
         <div className="rail">
-          <h2 id="board-heading">Papan harga</h2>
+          <h2 id="board-heading">Papan harga nasabah</h2>
           <p>Poin per kg. Pilih baris untuk memuat tiket.</p>
         </div>
-        <div className="rows" role="group" aria-labelledby="board-heading">
+        <div className="rows chalk" role="group" aria-labelledby="board-heading">
           <div className="row row-head board-row" aria-hidden="true">
-            <span>Material</span>
-            <span className="r">Harga</span>
+            <span>No. Material</span>
+            <span className="r">Poin/kg</span>
             <span className="r">Hari ini</span>
             <span>7 hari</span>
-            <span className="r">Milik Anda</span>
+            <span className="r">Setoran Anda</span>
           </div>
           {materials.map((material) => {
             const rowTone = toneOf(material.change);
@@ -150,7 +156,8 @@ export default function HargaPage() {
                 </span>
                 <Spark values={material.week} tone={rowTone} className="row-spark" />
                 <span className="r held">
-                  {formatKg(kg)} <span className="fig">{formatNumber(Math.round(kg * material.rate))}</span>
+                  <span className="fig">{formatKg(kg)}</span>
+                  <span className="fig">{formatNumber(Math.round(kg * material.rate))} poin</span>
                 </span>
               </button>
             );
@@ -161,7 +168,7 @@ export default function HargaPage() {
       <section className="grid rows-block" aria-labelledby="book-heading">
         <div className="rail">
           <h2 id="book-heading">Buku order</h2>
-          <p>Setoran terakhir dari perangkat ini.</p>
+          <p>Setoran terakhir dari perangkat ini. Poin masuk saldo setelah ditimbang.</p>
         </div>
         <ol className="rows">
           {book.map((deposit, index) => (
@@ -174,8 +181,8 @@ export default function HargaPage() {
                 <span className="code">{codeOf(deposit.type)}</span>
                 {wasteLabels[deposit.type]}
               </span>
-              <span className="r kg">{formatKg(deposit.weight_kg)}</span>
-              <span className="r fig up pts">+{formatNumber(deposit.points)}</span>
+              <span className="r fig kg">{formatKg(deposit.weight_kg)}</span>
+              <span className="r fig pts">+{formatNumber(deposit.points)}</span>
               <span className={`r state state-${deposit.status}`}>{statusLabels[deposit.status]}</span>
             </li>
           ))}

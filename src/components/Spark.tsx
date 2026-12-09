@@ -7,8 +7,9 @@ type SparkProps = {
 export function Spark({ values, tone, className }: SparkProps) {
   const width = 140;
   const height = 40;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  const last = values[values.length - 1];
+  const min = last * 0.8;
+  const max = last * 1.02;
   const span = max - min || 1;
   const step = width / (values.length - 1);
   const d = values

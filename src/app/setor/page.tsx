@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Nota } from '@/components/Nota';
 import { formatKg, formatNumber, materials } from '@/lib/market';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
 import { MAX_KG, POINT_RUPIAH, REDEEM_MIN, parseKg, useTicket } from '@/lib/ticket';
@@ -27,6 +28,8 @@ const step = (value: string, delta: number) => {
 
 export default function JualPage() {
   const saldo = useTrashTreasureStore((state) => state.userPoints);
+  const deposits = useTrashTreasureStore((state) => state.deposits);
+  const waiting = deposits.filter((deposit) => deposit.status === 'menunggu').reduce((sum, deposit) => sum + deposit.points, 0);
   const [type, setType] = useState<WasteType>('plastik');
   const ticket = useTicket(type);
   const material = materials.find((item) => item.type === type) ?? materials[0];
@@ -69,7 +72,7 @@ export default function JualPage() {
             <span className="quote-unit">poin</span>
           </p>
           <p className="quote-meta">
-            {ticket.valid ? formatKg(ticket.kg) : '0 kg'} {material.name} ×{' '}
+            <span className="fig">{ticket.valid ? formatKg(ticket.kg) : '0 kg'}</span> {material.name} ×{' '}
             <span className="fig">{material.rate}</span> poin/kg, setara{' '}
             <span className="fig">Rp {formatNumber(ticket.estimate * POINT_RUPIAH)}</span>.
           </p>
@@ -113,19 +116,30 @@ export default function JualPage() {
             </p>
           </div>
 
+          <p className="note note-above">Pesanan belum terkirim ke petugas, hanya tercatat di HP ini.</p>
           <button type="submit" className="go go-wide" disabled={!ticket.valid}>
-            Jual {ticket.valid ? formatKg(ticket.kg) : ''} {material.name.toLowerCase()}
+            Buat tiket {ticket.valid ? formatKg(ticket.kg) : ''} {material.name.toLowerCase()}
           </button>
 
           <p className={ticket.filled ? 'filled' : 'note'} role="status">
             {ticket.filled
-              ? `Tercatat. +${formatNumber(ticket.filled.points)} poin masuk saldo setelah ditimbang. Saldo sekarang ${formatNumber(saldo)} poin.`
-              : `Order dicatat di perangkat ini, tidak dikirim ke server. Saldo ${formatNumber(saldo)} poin, tukar tunai di TPS mulai ${REDEEM_MIN}.`}
+              ? `Tiket tercatat. +${formatNumber(ticket.filled.points)} poin masuk saldo setelah ditimbang di TPS. Saldo tetap ${formatNumber(saldo)} poin sampai saat itu.`
+              : `Saldo ${formatNumber(saldo)} poin${waiting ? `, ${formatNumber(waiting)} poin menunggu timbang` : ''}. Tukar tunai di TPS mulai ${REDEEM_MIN} poin.`}
           </p>
+          <Nota
+            code={material.code}
+            name={material.name}
+            kg={ticket.filled ? ticket.filled.weight_kg : ticket.valid ? ticket.kg : 0}
+            rate={material.rate}
+            points={ticket.filled ? ticket.filled.points : ticket.estimate}
+            stamped={Boolean(ticket.filled)}
+            no={ticket.filled ? `No. ${ticket.filled.id.slice(-5).toUpperCase()}` : 'No. -----'}
+            when="9 Des 2026"
+          />
         </div>
       </form>
 
-      <section className="grid rows-block" aria-labelledby="prep-heading">
+      <section className="grid rows-block at-main" aria-labelledby="prep-heading">
         <div className="rail">
           <h2 id="prep-heading">Sebelum ke TPS</h2>
         </div>

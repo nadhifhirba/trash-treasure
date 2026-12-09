@@ -5,8 +5,8 @@ function Run() {
     <span className="tape-run">
       {materials.map((material) => (
         <span className="tape-item" key={material.type}>
-          <span className="tape-code">{material.code}</span>
-          <span className="fig">{material.rate}</span>
+          <span>{material.name}</span>
+          <span className="fig tape-rate">{material.rate}</span>
           <span className={`fig ${toneOf(material.change)}`}>
             {changeGlyph(material.change)}
             {changeText(material.change)}
@@ -20,9 +20,12 @@ function Run() {
 export function Tape() {
   return (
     <div className="tape" aria-hidden="true">
-      <div className="tape-track">
-        <Run />
-        <Run />
+      <span className="tape-label">Harga hari ini, poin per kg</span>
+      <div className="tape-view">
+        <div className="tape-track">
+          <Run />
+          <Run />
+        </div>
       </div>
     </div>
   );
