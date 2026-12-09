@@ -1,13 +1,13 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
-import { formatDateTime, wasteLabels } from '@/lib/utils';
+import { useState, type FormEvent } from 'react';
+import { codeOf, materials } from '@/lib/market';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
-import { materials } from '@/lib/market';
+import { formatDateTime, wasteLabels } from '@/lib/utils';
 
 const statusLabels = {
   dijadwalkan: 'Dijadwalkan',
-  diproses: 'Diproses',
+  diproses: 'Di jalan',
   selesai: 'Selesai',
 } as const;
 
@@ -22,31 +22,25 @@ export default function JemputPage() {
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
 
-  const nextPickups = pickups.slice(0, 5);
-  const itemPreview = useMemo(() => selected.map((item) => wasteLabels[item]).join(', '), [selected]);
+  const missing = [
+    address.trim() ? '' : 'alamat',
+    dateTime ? '' : 'waktu',
+    selected.length ? '' : 'jenis sampah',
+  ].filter(Boolean);
 
-  const toggleWasteType = (type: WasteType) => {
-    setSelected((current) =>
-      current.includes(type) ? current.filter((item) => item !== type) : [...current, type],
-    );
+  const toggle = (type: WasteType) => {
+    setSaved(false);
+    setSelected((current) => (current.includes(type) ? current.filter((item) => item !== type) : [...current, type]));
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (!address || !dateTime || selected.length === 0) {
+    if (missing.length) {
       setSaved(false);
-      setError('Lengkapi alamat, tanggal, dan minimal satu jenis sampah.');
+      setError(`Belum lengkap: ${missing.join(', ')}.`);
       return;
     }
-
-    addPickup({
-      address,
-      date: new Date(dateTime).toISOString(),
-      items: selected,
-      notes,
-    });
-
+    addPickup({ address: address.trim(), date: new Date(dateTime).toISOString(), items: selected, notes: notes.trim() });
     setError('');
     setSaved(true);
     setAddress('');
@@ -56,146 +50,131 @@ export default function JemputPage() {
   };
 
   return (
-    <div className="wrap">
-      <div className="page-head">
-        <h1>Jemput sampah</h1>
-        <p className="lede">Isi alamat dan waktu, tim jemput mengambil sampah terpilah di rumah Anda.</p>
-      </div>
+    <>
+      <section className="grid order" aria-labelledby="pickup-title">
+        <div className="order-side">
+          <h1 id="pickup-title" className="page-title">
+            Jemput sampah
+          </h1>
+          <p className="lede">
+            Lebih dari 10 kg? Truk kami datang, timbang di tempat.
+          </p>
+        </div>
 
-      <div className="split">
-        <section aria-label="Form jadwal jemput">
-          <form className="form" onSubmit={handleSubmit} noValidate>
-            <div className="field">
-              <label htmlFor="address">Alamat lengkap</label>
-              <textarea
-                id="address"
-                className="textarea"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                aria-describedby="address-hint"
-                autoComplete="street-address"
-              />
-              <span id="address-hint" className="field-hint">
-                Contoh: Jl. Cihampelas No. 10, RT 03/RW 05, Kota Bandung.
-              </span>
+        <form className="order-main sheet" onSubmit={handleSubmit} noValidate>
+          <div className="sheet-row">
+            <label htmlFor="address" className="field-label">
+              Alamat
+            </label>
+            <textarea
+              id="address"
+              className="field"
+              rows={2}
+              value={address}
+              autoComplete="street-address"
+              placeholder="Jl. Cihampelas 10, RT 03/RW 05, Bandung"
+              onChange={(event) => {
+                setAddress(event.target.value);
+                setSaved(false);
+              }}
+            />
+          </div>
+          <div className="sheet-row">
+            <label htmlFor="when" className="field-label">
+              Waktu
+            </label>
+            <input
+              id="when"
+              className="field"
+              type="datetime-local"
+              min="2026-12-09T08:00"
+              value={dateTime}
+              onChange={(event) => {
+                setDateTime(event.target.value);
+                setSaved(false);
+              }}
+            />
+          </div>
+          <fieldset className="sheet-row">
+            <legend className="field-label">Jenis</legend>
+            <div className="toggles">
+              {materials.map((material) => (
+                <button
+                  type="button"
+                  key={material.type}
+                  className="toggle"
+                  aria-pressed={selected.includes(material.type)}
+                  onClick={() => toggle(material.type)}
+                >
+                  <span className="code">{material.code}</span> {material.name}
+                </button>
+              ))}
             </div>
-
-            <div className="form-row">
-              <div className="field">
-                <label htmlFor="dateTime">Tanggal dan waktu</label>
-                <input
-                  id="dateTime"
-                  className="input"
-                  type="datetime-local"
-                  value={dateTime}
-                  onChange={(event) => setDateTime(event.target.value)}
-                />
-              </div>
-
-              <fieldset className="picker">
-                <legend className="picker-legend">Jenis sampah</legend>
-                <div className="chip-row">
-                  {materials.map((material) => {
-                    const active = selected.includes(material.type);
-                    return (
-                      <button
-                        key={material.type}
-                        type="button"
-                        className="chip"
-                        onClick={() => toggleWasteType(material.type)}
-                        aria-pressed={active}
-                      >
-                        {material.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            </div>
-
-            <div className="field">
-              <label htmlFor="notes">Catatan tambahan</label>
-              <textarea
-                id="notes"
-                className="textarea"
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-                aria-describedby="notes-hint"
-              />
-              <span id="notes-hint" className="field-hint">
-                Misalnya: ada kardus besar, akses parkir di depan rumah.
-              </span>
-            </div>
-
-            <dl className="summary">
-              <div className="summary-row">
-                <dt>Alamat</dt>
-                <dd>{address || '-'}</dd>
-              </div>
-              <div className="summary-row">
-                <dt>Waktu</dt>
-                <dd>{dateTime ? formatDateTime(new Date(dateTime).toISOString()) : '-'}</dd>
-              </div>
-              <div className="summary-row">
-                <dt>Jenis</dt>
-                <dd>{itemPreview || '-'}</dd>
-              </div>
-            </dl>
-
-            {error ? (
-              <p className="alert" role="alert">
-                {error}
-              </p>
-            ) : null}
-
-            <div className="form-submit">
-              <button type="submit" className="btn btn-primary btn-block">
-                Jadwalkan jemput
+          </fieldset>
+          <div className="sheet-row">
+            <label htmlFor="notes" className="field-label">
+              Catatan
+            </label>
+            <textarea
+              id="notes"
+              className="field"
+              rows={2}
+              value={notes}
+              placeholder="Dua karung di teras, pagar biru"
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </div>
+          <div className="sheet-row sheet-send">
+            <span className="field-label">Kirim</span>
+            <div>
+              <button type="submit" className="go">
+                Pesan jemput
               </button>
-              {saved ? (
-                <p className="alert alert-ok" role="status">
-                  Jemput sampah tercatat. Lihat di daftar jadwal sebelah ini.
+              {error ? (
+                <p className="note note-bad" role="alert">
+                  {error}
                 </p>
               ) : (
-                <p className="form-note">Order tersimpan di perangkat ini, tidak dikirim ke server.</p>
+                <p className={saved ? 'filled' : 'note'} role="status">
+                  {saved
+                    ? 'Jemput tercatat. Jadwalnya ada di baris paling atas di bawah.'
+                    : 'Tersimpan di perangkat ini, tidak dikirim ke server.'}
+                </p>
               )}
             </div>
-          </form>
-        </section>
-
-        <section>
-          <div className="panel-head">
-            <h2>Jadwal jemput</h2>
-            <span>{pickups.length} order</span>
           </div>
-          {nextPickups.length === 0 ? (
-            <div className="well">
-              <p className="well-title">Belum ada jadwal</p>
-              <p className="well-line">Order pertama Anda akan muncul di sini setelah dikirim.</p>
-            </div>
-          ) : (
-            <ul className="pickup-list">
-              {nextPickups.map((pickup) => (
-                <li className="pickup" key={pickup.id}>
-                  <div className="pickup-top">
-                    <span className="pickup-addr">{pickup.address}</span>
-                    <span className={`status status-${pickup.status}`}>{statusLabels[pickup.status]}</span>
-                  </div>
-                  <span className="pickup-meta">{formatDateTime(pickup.date)}</span>
-                  <div className="pickup-items">
-                    {pickup.items.map((item) => (
-                      <span className="pickup-item" key={item}>
-                        {wasteLabels[item]}
-                      </span>
-                    ))}
-                  </div>
-                  {pickup.notes ? <p className="pickup-notes">{pickup.notes}</p> : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-    </div>
+        </form>
+      </section>
+
+      <section className="grid rows-block" aria-labelledby="schedule-heading">
+        <div className="rail">
+          <h2 id="schedule-heading">Jadwal jemput</h2>
+          <p>{pickups.length} pesanan</p>
+        </div>
+        {pickups.length === 0 ? (
+          <p className="rows empty">Belum ada jadwal. Pesanan pertama muncul di sini.</p>
+        ) : (
+          <ol className="rows">
+            {pickups.map((pickup) => (
+              <li className="row pickup-row" key={pickup.id}>
+                <span className="when">{formatDateTime(pickup.date)}</span>
+                <span className="pickup-where">
+                  {pickup.address}
+                  {pickup.notes ? <span className="muted">{pickup.notes}</span> : null}
+                </span>
+                <span className="pickup-what">
+                  {pickup.items.map((item) => (
+                    <span key={item} title={wasteLabels[item]}>
+                      {codeOf(item)}
+                    </span>
+                  ))}
+                </span>
+                <span className={`r state state-${pickup.status}`}>{statusLabels[pickup.status]}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </>
   );
 }

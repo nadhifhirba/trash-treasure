@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { IBM_Plex_Mono, Manrope } from 'next/font/google';
-import { SiteHeader } from '@/components/SiteHeader';
+import { Keys } from '@/components/Keys';
+import { Tape } from '@/components/Tape';
 import './globals.css';
 
 const manrope = Manrope({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
+  weight: ['500', '700', '800'],
   variable: '--font-manrope',
   display: 'swap',
 });
@@ -24,12 +25,13 @@ export const metadata: Metadata = {
     template: '%s · Bursa Sampah',
   },
   description:
-    'Lihat harga tiap material sampah, jual per kilogram, dan jadwalkan jemput di Bursa Sampah Bandung. Harga dalam poin, bergerak tiap hari.',
+    'Harga tiap material sampah di Bursa Sampah Bandung, dalam poin per kilogram. Jual per kilogram, pesan jemput, tukar poin jadi tunai di TPS.',
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#000000',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -39,17 +41,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <a href="#main" className="skip">
           Langsung ke konten
         </a>
-        <SiteHeader />
+        <Keys />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <footer className="footer">
-          <div className="footer-inner">
-            <span className="wordmark">Bursa Sampah</span>
-            <span>Bandung · Buka Senin sampai Sabtu, 08.00-16.00 WIB</span>
-            <span>Harga indikatif per 9 Des 2026. Order tersimpan di perangkat ini.</span>
-          </div>
-        </footer>
+        <Tape />
       </body>
     </html>
   );

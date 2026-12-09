@@ -1,204 +1,147 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { formatKg, formatNumber, materials } from '@/lib/market';
-import { pointRates, type WasteType, useTrashTreasureStore } from '@/lib/store';
-import { getEstimatedPoints, wasteLabels } from '@/lib/utils';
+import { type WasteType, useTrashTreasureStore } from '@/lib/store';
+import { MAX_KG, POINT_RUPIAH, REDEEM_MIN, parseKg, useTicket } from '@/lib/ticket';
 
-const tips = [
+const prep = [
   {
-    title: 'Pastikan bersih dan kering',
-    text: 'Kurangi kontaminasi agar material lebih mudah diterima dan ditimbang.',
+    title: 'Bilas dan keringkan',
+    text: 'Botol dan kaleng yang masih berisi sisa minuman ditolak di meja timbang. Bilas sekali, angin-anginkan semalam.',
   },
   {
-    title: 'Pisahkan per jenis',
-    text: 'Plastik, kertas, logam, kaca, dan elektronik jangan dicampur dalam satu karung.',
+    title: 'Satu karung, satu material',
+    text: 'Plastik campur kertas ditimbang dengan harga yang lebih rendah. Pisahkan sejak di rumah.',
   },
   {
-    title: 'Timbang sebelum datang',
-    text: 'Berat yang Anda catat membuat nilai order lebih akurat dan proses di TPS lebih cepat.',
+    title: 'Timbang dulu di rumah',
+    text: 'Berat yang Anda isi di tiket dicocokkan dengan timbangan TPS. Selisih di bawah 0,2 kg dibulatkan ke angka TPS.',
   },
 ];
 
+const step = (value: string, delta: number) => {
+  const next = Math.max(0, Math.round((parseKg(value) + delta) * 10) / 10);
+  return String(next).replace('.', ',');
+};
+
 export default function JualPage() {
-  const addDeposit = useTrashTreasureStore((state) => state.addDeposit);
+  const saldo = useTrashTreasureStore((state) => state.userPoints);
   const [type, setType] = useState<WasteType>('plastik');
-  const [weight, setWeight] = useState('1');
-  const [error, setError] = useState('');
-  const [confirmation, setConfirmation] = useState<{ points: number; weight: number; type: WasteType } | null>(null);
+  const ticket = useTicket(type);
+  const material = materials.find((item) => item.type === type) ?? materials[0];
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('material');
-    const match = materials.find((material) => material.type === requested);
+    const match = materials.find((item) => item.type === requested);
     if (match) setType(match.type);
   }, []);
 
-  const weightValue = Number(weight) || 0;
-  const estimatedPoints = useMemo(() => getEstimatedPoints(type, weightValue), [type, weightValue]);
-  const valid = weightValue > 0;
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (!valid) {
-      setConfirmation(null);
-      setError('Berat harus lebih dari 0 kg.');
-      return;
-    }
-
-    const deposit = addDeposit({ userId: 'user-001', type, weight_kg: weightValue, status: 'menunggu' });
-    setConfirmation({ points: deposit.points, weight: deposit.weight_kg, type: deposit.type });
-    setError('');
-    setWeight('1');
-  };
-
-  const ticket = confirmation ?? { points: estimatedPoints, weight: weightValue, type };
-
   return (
-    <div className="wrap">
-      <div className="page-head">
-        <h1>Tiket jual</h1>
-        <p className="lede">Pilih material, isi berat, dan tiket di sebelahnya langsung menghitung nilai order.</p>
-      </div>
-
-      <div className="split">
-        <section aria-label="Form jual sampah">
-          <form className="form" onSubmit={handleSubmit} noValidate>
-            <fieldset className="picker">
-              <legend className="picker-legend">Jenis material</legend>
-              <div className="picker-list">
-                {materials.map((material) => (
-                  <button
-                    key={material.type}
-                    type="button"
-                    className="mat-option"
-                    aria-pressed={type === material.type}
-                    onClick={() => {
-                      setType(material.type);
-                      setConfirmation(null);
-                    }}
-                  >
-                    <span className="mat-code">{material.code}</span>
-                    <span className="opt-name">{material.name}</span>
-                    <span className="opt-rate">{material.rate} poin/kg</span>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="form-row">
-              <div className="field">
-                <label htmlFor="weight">Berat sampah (kg)</label>
-                <input
-                  id="weight"
-                  className="input num"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="0.1"
-                  value={weight}
-                  onChange={(event) => {
-                    setWeight(event.target.value);
-                    setConfirmation(null);
-                    if (error) setError('');
-                  }}
-                  aria-describedby={error ? 'weight-error' : 'weight-hint'}
-                  aria-invalid={error || !valid ? true : undefined}
-                />
-                {error || !valid ? (
-                  <span id="weight-error" className="field-error" role="alert">
-                    {error || 'Isi berat lebih dari 0 kg untuk membuka tombol jual.'}
-                  </span>
-                ) : (
-                  <span id="weight-hint" className="field-hint">
-                    Contoh: 2,5
-                  </span>
-                )}
-              </div>
-
-              <div className="field">
-                <span className="field-legend" id="order-value-label">
-                  Nilai order
-                </span>
-                <div className="value-box" aria-labelledby="order-value-label">
-                  <span className="value-number">
-                    {formatNumber(estimatedPoints)}
-                    <small>poin</small>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="well">
-              <p className="well-title">Lokasi setor</p>
-              <p className="well-line">TPS Bank Sampah Bursa Sampah, Jl. Hijau Lestari No. 21, Bandung.</p>
-              <p className="well-line">Buka Senin sampai Sabtu, 08.00-16.00 WIB.</p>
-            </div>
-
-            <div className="form-submit">
-              <button type="submit" className="btn btn-primary btn-block" disabled={!valid}>
-                Jual sekarang
+    <>
+      <form className="grid order" onSubmit={ticket.submit} noValidate>
+        <div className="order-side">
+          <h1 className="page-title">Tiket jual</h1>
+          <fieldset className="mat-keys">
+            <legend className="field-label">Material</legend>
+            {materials.map((item) => (
+              <button
+                type="button"
+                key={item.type}
+                className="mat-key"
+                aria-pressed={item.type === type}
+                onClick={() => {
+                  setType(item.type);
+                  ticket.clear();
+                }}
+              >
+                <span className="code">{item.code}</span>
+                <span>{item.name}</span>
+                <span className="fig r">{item.rate}</span>
               </button>
-              <p className="form-note">Order dicatat di perangkat ini. Tidak ada data yang dikirim ke server.</p>
-            </div>
-          </form>
-        </section>
+            ))}
+          </fieldset>
+        </div>
 
-        <section className="stack">
-          <div>
-            <div className="panel-head">
-              <h2 id="confirm-heading">Tiket order</h2>
-              <span>{confirmation ? 'Sudah dicatat' : 'Belum dicatat'}</span>
+        <div className="order-main">
+          <p className="order-total" aria-live="polite">
+            <span className="fig">+{formatNumber(ticket.estimate)}</span>
+            <span className="quote-unit">poin</span>
+          </p>
+          <p className="quote-meta">
+            {ticket.valid ? formatKg(ticket.kg) : '0 kg'} {material.name} ×{' '}
+            <span className="fig">{material.rate}</span> poin/kg, setara{' '}
+            <span className="fig">Rp {formatNumber(ticket.estimate * POINT_RUPIAH)}</span>.
+          </p>
+
+          <div className="weigh">
+            <label htmlFor="weight" className="field-label">
+              Berat, dalam kg
+            </label>
+            <div className="weigh-row">
+              <button
+                type="button"
+                className="nudge"
+                aria-label="Kurangi 0,5 kg"
+                disabled={ticket.kg <= 0}
+                onClick={() => ticket.setWeight(step(ticket.weight, -0.5))}
+              >
+                −
+              </button>
+              <input
+                id="weight"
+                className="field field-big fig"
+                inputMode="decimal"
+                autoComplete="off"
+                value={ticket.weight}
+                onChange={(event) => ticket.setWeight(event.target.value)}
+                aria-invalid={ticket.problem ? true : undefined}
+                aria-describedby="weight-note"
+              />
+              <button
+                type="button"
+                className="nudge"
+                aria-label="Tambah 0,5 kg"
+                disabled={ticket.kg >= MAX_KG}
+                onClick={() => ticket.setWeight(step(ticket.weight, 0.5))}
+              >
+                +
+              </button>
             </div>
-            <div aria-live="polite" aria-labelledby="confirm-heading">
-              <div className={`receipt${confirmation ? '' : ' draft'}`}>
-                <div className="receipt-head">
-                  <span className="receipt-title">{confirmation ? 'Setoran tercatat' : 'Menunggu Anda menekan Jual'}</span>
-                  <span className="receipt-code">9 Des 2026</span>
-                </div>
-                <dl className="summary">
-                  <div className="summary-row">
-                    <dt>Material</dt>
-                    <dd>{wasteLabels[ticket.type]}</dd>
-                  </div>
-                  <div className="summary-row">
-                    <dt>Berat</dt>
-                    <dd className="num">{formatKg(ticket.weight)}</dd>
-                  </div>
-                  <div className="summary-row">
-                    <dt>Harga</dt>
-                    <dd className="num">{pointRates[ticket.type]} poin/kg</dd>
-                  </div>
-                </dl>
-                <div className="receipt-total">
-                  <span>{confirmation ? 'Masuk saldo' : 'Akan masuk saldo'}</span>
-                  <strong>+{formatNumber(ticket.points)} poin</strong>
-                </div>
-                <p className="small">1 poin = Rp 10. Saldo bisa ditukar tunai di TPS mulai 500 poin.</p>
-              </div>
-            </div>
+            <p id="weight-note" className={ticket.problem ? 'note note-bad' : 'note'}>
+              {ticket.problem || `Maksimal ${MAX_KG} kg sekali antar. Pakai koma: 2,5.`}
+            </p>
           </div>
 
-          <div>
-            <div className="panel-head">
-              <h2>Cara menyiapkan</h2>
-            </div>
-            <ol className="steps">
-              {tips.map((tip, index) => (
-                <li className="step" key={tip.title}>
-                  <span className="step-index" aria-hidden="true">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <p className="step-title">{tip.title}</p>
-                    <p className="step-text">{tip.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      </div>
-    </div>
+          <button type="submit" className="go go-wide" disabled={!ticket.valid}>
+            Jual {ticket.valid ? formatKg(ticket.kg) : ''} {material.name.toLowerCase()}
+          </button>
+
+          <p className={ticket.filled ? 'filled' : 'note'} role="status">
+            {ticket.filled
+              ? `Tercatat. +${formatNumber(ticket.filled.points)} poin masuk saldo setelah ditimbang. Saldo sekarang ${formatNumber(saldo)} poin.`
+              : `Order dicatat di perangkat ini, tidak dikirim ke server. Saldo ${formatNumber(saldo)} poin, tukar tunai di TPS mulai ${REDEEM_MIN}.`}
+          </p>
+        </div>
+      </form>
+
+      <section className="grid rows-block" aria-labelledby="prep-heading">
+        <div className="rail">
+          <h2 id="prep-heading">Sebelum ke TPS</h2>
+        </div>
+        <ul className="rows">
+          {prep.map((item) => (
+            <li className="row prose-row" key={item.title}>
+              <span className="row-name">{item.title}</span>
+              <span>{item.text}</span>
+            </li>
+          ))}
+          <li className="row prose-row">
+            <span className="row-name">Tempat setor</span>
+            <span>TPS Bank Sampah Bursa Sampah, Jl. Hijau Lestari No. 21, Bandung. Senin sampai Sabtu, 08.00 sampai 16.00 WIB.</span>
+          </li>
+        </ul>
+      </section>
+    </>
   );
 }
