@@ -1,10 +1,16 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Disclosure } from '@/components/Disclosure';
+import { F } from '@/components/F';
 import { Nota } from '@/components/Nota';
+import { Saldo } from '@/components/Saldo';
 import { formatKg, formatNumber, materials } from '@/lib/market';
+import { useNow } from '@/lib/now';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
-import { MAX_KG, POINT_RUPIAH, REDEEM_MIN, parseKg, useTicket } from '@/lib/ticket';
+import { MAX_KG, POINT_RUPIAH, parseKg, useTicket } from '@/lib/ticket';
+import { formatShortDate } from '@/lib/utils';
 
 const prep = [
   {
@@ -17,22 +23,27 @@ const prep = [
   },
   {
     title: 'Timbang dulu di rumah',
-    text: 'Berat yang Anda isi di tiket dicocokkan dengan timbangan TPS. Selisih di bawah 0,2 kg dibulatkan ke angka TPS.',
+    text: 'Berat yang Anda isi di tiket dicocokkan dengan timbangan TPS. Selisih di bawah 0,2\u00a0kg dibulatkan ke angka TPS.',
+  },
+  {
+    title: 'Tempat setor',
+    text: 'TPS Bank Sampah Bursa Sampah, Jl. Hijau Lestari No. 21, Bandung. Senin sampai Sabtu, 08.00 sampai 16.00\u00a0WIB.',
   },
 ];
 
 const step = (value: string, delta: number) => {
-  const next = Math.max(0, Math.round((parseKg(value) + delta) * 10) / 10);
+  const next = Math.max(0.5, Math.round((parseKg(value) + delta) * 10) / 10);
   return String(next).replace('.', ',');
 };
 
 export default function JualPage() {
   const saldo = useTrashTreasureStore((state) => state.userPoints);
   const deposits = useTrashTreasureStore((state) => state.deposits);
-  const waiting = deposits.filter((deposit) => deposit.status === 'menunggu').reduce((sum, deposit) => sum + deposit.points, 0);
+  const waiting = deposits.filter((deposit) => deposit.status !== 'selesai').reduce((sum, deposit) => sum + deposit.points, 0);
   const [type, setType] = useState<WasteType>('plastik');
   const ticket = useTicket(type);
   const material = materials.find((item) => item.type === type) ?? materials[0];
+  const now = useNow();
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('material');
@@ -58,7 +69,6 @@ export default function JualPage() {
                   ticket.clear();
                 }}
               >
-                <span className="code">{item.code}</span>
                 <span>{item.name}</span>
                 <span className="fig r">{item.rate}</span>
               </button>
@@ -67,79 +77,95 @@ export default function JualPage() {
         </div>
 
         <div className="order-main">
-          <p className="order-total" aria-live="polite">
-            <span className="fig">+{formatNumber(ticket.estimate)}</span>
-            <span className="quote-unit">poin</span>
-          </p>
-          <p className="quote-meta">
-            <span className="fig">{ticket.valid ? formatKg(ticket.kg) : '0 kg'}</span> {material.name} ×{' '}
-            <span className="fig">{material.rate}</span> poin/kg, setara{' '}
-            <span className="fig">Rp {formatNumber(ticket.estimate * POINT_RUPIAH)}</span>.
-          </p>
-
-          <div className="weigh">
-            <label htmlFor="weight" className="field-label">
-              Berat, dalam kg
-            </label>
-            <div className="weigh-row">
-              <button
-                type="button"
-                className="nudge"
-                aria-label="Kurangi 0,5 kg"
-                disabled={ticket.kg <= 0}
-                onClick={() => ticket.setWeight(step(ticket.weight, -0.5))}
-              >
-                −
-              </button>
-              <input
-                id="weight"
-                className="field field-big fig"
-                inputMode="decimal"
-                autoComplete="off"
-                value={ticket.weight}
-                onChange={(event) => ticket.setWeight(event.target.value)}
-                aria-invalid={ticket.problem ? true : undefined}
-                aria-describedby="weight-note"
-              />
-              <button
-                type="button"
-                className="nudge"
-                aria-label="Tambah 0,5 kg"
-                disabled={ticket.kg >= MAX_KG}
-                onClick={() => ticket.setWeight(step(ticket.weight, 0.5))}
-              >
-                +
-              </button>
-            </div>
-            <p id="weight-note" className={ticket.problem ? 'note note-bad' : 'note'}>
-              {ticket.problem || `Maksimal ${MAX_KG} kg sekali antar. Pakai koma: 2,5.`}
+          <div className="order-left">
+            <p className="order-total" aria-live="polite">
+              <span className="fig">+{formatNumber(ticket.estimate)}</span>
+              <span className="quote-unit">poin</span>
             </p>
+            <p className="quote-meta">
+              <F>{ticket.valid ? formatKg(ticket.kg) : '0\u00a0kg'}</F> {material.name.toLowerCase()} ×{' '}
+              <F>{material.rate}</F>&nbsp;poin/kg, setara <F>Rp&nbsp;{formatNumber(ticket.estimate * POINT_RUPIAH)}</F>.
+            </p>
+
+            <div className="weigh">
+              <label htmlFor="weight" className="field-label">
+                Berat, dalam kg
+              </label>
+              <div className="weigh-row">
+                <button
+                  type="button"
+                  className="nudge"
+                  aria-label="Kurangi 0,5 kg"
+                  disabled={!ticket.valid || ticket.kg <= 0.5}
+                  onClick={() => ticket.setWeight(step(ticket.weight, -0.5))}
+                >
+                  −
+                </button>
+                <input
+                  id="weight"
+                  className="field field-big fig"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={ticket.weight}
+                  onChange={(event) => ticket.setWeight(event.target.value)}
+                  aria-invalid={ticket.problem ? true : undefined}
+                  aria-describedby="weight-note"
+                />
+                <button
+                  type="button"
+                  className="nudge"
+                  aria-label="Tambah 0,5 kg"
+                  disabled={ticket.valid && ticket.kg + 0.5 > MAX_KG}
+                  onClick={() => ticket.setWeight(step(ticket.weight, 0.5))}
+                >
+                  +
+                </button>
+              </div>
+              <p id="weight-note" className={ticket.problem ? 'note note-bad' : 'note'} role={ticket.problem ? 'alert' : undefined}>
+                {ticket.problem || (
+                  <>
+                    Maksimal <F>{MAX_KG}</F> kg sekali antar. Pakai koma: <F>2,5</F>.
+                  </>
+                )}
+              </p>
+            </div>
+
+            <button type="submit" className="go go-wide" disabled={!ticket.valid}>
+              {ticket.valid ? `Buat tiket jual ${formatKg(ticket.kg)} ${material.name.toLowerCase()}` : 'Isi berat yang benar dulu'}
+            </button>
+
+            <p className={ticket.filled ? 'made' : 'made made-off'} role="status">
+              {ticket.filled ? (
+                <>
+                  <Check size={20} aria-hidden="true" />
+                  <span>
+                    Tiket <F>{ticket.filled.no}</F> tercatat. <F>+{formatNumber(ticket.filled.points)}</F>&nbsp;poin masuk saldo setelah ditimbang di TPS. Saldo tetap{' '}
+                    <F>{formatNumber(saldo)}</F>&nbsp;poin sampai saat itu.
+                  </span>
+                </>
+              ) : null}
+            </p>
+            <Disclosure title="Belum terkirim ke petugas.">
+              Tiket hanya tersimpan di HP ini. Bawa sampah ke TPS; berat di tiket dicocokkan dengan timbangan, poin masuk saldo setelah ditimbang.
+            </Disclosure>
+            <Saldo saldo={saldo} waiting={waiting} />
           </div>
 
-          <p className="note note-above">Pesanan belum terkirim ke petugas, hanya tercatat di HP ini.</p>
-          <button type="submit" className="go go-wide" disabled={!ticket.valid}>
-            Buat tiket {ticket.valid ? formatKg(ticket.kg) : ''} {material.name.toLowerCase()}
-          </button>
-
-          <p className={ticket.filled ? 'filled' : 'note'} role="status">
-            {ticket.filled
-              ? `Tiket tercatat. +${formatNumber(ticket.filled.points)} poin masuk saldo setelah ditimbang di TPS. Saldo tetap ${formatNumber(saldo)} poin sampai saat itu.`
-              : `Saldo ${formatNumber(saldo)} poin${waiting ? `, ${formatNumber(waiting)} poin menunggu timbang` : ''}. Tukar tunai di TPS mulai ${REDEEM_MIN} poin.`}
-          </p>
-          <Nota
-            code={material.code}
-            name={material.name}
-            kg={ticket.filled ? ticket.filled.weight_kg : ticket.valid ? ticket.kg : 0}
-            rate={material.rate}
-            points={ticket.filled ? ticket.filled.points : ticket.estimate}
-            stamped={Boolean(ticket.filled)}
-            no={ticket.filled ? `No. ${ticket.filled.id.slice(-5).toUpperCase()}` : 'No. -----'}
-            when="9 Des 2026"
-          />
+          <div className="order-right">
+            <Nota
+              name={material.name}
+              kg={ticket.filled ? ticket.filled.weight_kg : ticket.valid ? ticket.kg : 0}
+              rate={material.rate}
+              points={ticket.filled ? ticket.filled.points : ticket.estimate}
+              stamped={Boolean(ticket.filled)}
+              no={ticket.filled ? ticket.filled.no : 'BS-----'}
+              when={formatShortDate(now)}
+            />
+          </div>
         </div>
       </form>
 
-      <section className="grid rows-block at-main" aria-labelledby="prep-heading">
+      <section className="grid rows-block" aria-labelledby="prep-heading">
         <div className="rail">
           <h2 id="prep-heading">Sebelum ke TPS</h2>
         </div>
@@ -150,10 +176,6 @@ export default function JualPage() {
               <span>{item.text}</span>
             </li>
           ))}
-          <li className="row prose-row">
-            <span className="row-name">Tempat setor</span>
-            <span>TPS Bank Sampah Bursa Sampah, Jl. Hijau Lestari No. 21, Bandung. Senin sampai Sabtu, 08.00 sampai 16.00 WIB.</span>
-          </li>
         </ul>
       </section>
     </>

@@ -1,15 +1,17 @@
+'use client';
+
+import { useState } from 'react';
 import { changeGlyph, changeText, materials, toneOf } from '@/lib/market';
 
-function Run() {
+function Run({ hidden }: { hidden?: boolean }) {
   return (
-    <span className="tape-run">
+    <span className="tape-run" aria-hidden={hidden ? true : undefined}>
       {materials.map((material) => (
         <span className="tape-item" key={material.type}>
           <span>{material.name}</span>
           <span className="fig tape-rate">{material.rate}</span>
           <span className={`fig ${toneOf(material.change)}`}>
-            {changeGlyph(material.change)}
-            {changeText(material.change)}
+            {changeGlyph(material.change)}&nbsp;{changeText(material.change)}
           </span>
         </span>
       ))}
@@ -18,15 +20,20 @@ function Run() {
 }
 
 export function Tape() {
+  const [paused, setPaused] = useState(false);
+
   return (
-    <div className="tape" aria-hidden="true">
-      <span className="tape-label">Harga hari ini, poin per kg</span>
+    <section className={paused ? 'tape is-paused' : 'tape'} aria-label="Harga hari ini, poin per kg">
+      <span className="tape-label">Harga hari ini, poin per&nbsp;kg</span>
       <div className="tape-view">
         <div className="tape-track">
           <Run />
-          <Run />
+          <Run hidden />
         </div>
       </div>
-    </div>
+      <button type="button" className="tape-pause" aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
+        {paused ? 'Jalankan' : 'Jeda'}
+      </button>
+    </section>
   );
 }

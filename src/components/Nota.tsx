@@ -1,7 +1,6 @@
 import { formatKg, formatNumber } from '@/lib/market';
 
 type NotaProps = {
-  code: string;
   name: string;
   kg: number;
   rate: number;
@@ -11,9 +10,9 @@ type NotaProps = {
   when: string;
 };
 
-export function Nota({ code, name, kg, rate, points, stamped, no, when }: NotaProps) {
+export function Nota({ name, kg, rate, points, stamped, no, when }: NotaProps) {
   return (
-    <div className="nota" role="group" aria-label="Nota timbang">
+    <div className={stamped ? 'nota is-made' : 'nota'} role="group" aria-label="Nota timbang">
       <p className="nota-head">
         <span>NOTA TIMBANG</span>
         <span>{no}</span>
@@ -23,14 +22,12 @@ export function Nota({ code, name, kg, rate, points, stamped, no, when }: NotaPr
         <span>{when}</span>
       </p>
       <p className="nota-line">
-        <span>Nasabah</span>
-        <span>0417 / Bandung</span>
+        <span>Penyetor</span>
+        <span>Kartu 0417, Bandung</span>
       </p>
       <p className="nota-line">
         <span>Jenis</span>
-        <span>
-          {code} {name.toUpperCase()}
-        </span>
+        <span>{name.toUpperCase()}</span>
       </p>
       <p className="nota-line">
         <span>Berat</span>
@@ -38,11 +35,11 @@ export function Nota({ code, name, kg, rate, points, stamped, no, when }: NotaPr
       </p>
       <p className="nota-line">
         <span>Harga</span>
-        <span>{rate} poin/kg</span>
+        <span>{rate}&nbsp;poin/kg</span>
       </p>
       <p className="nota-total">
         <span>JUMLAH</span>
-        <span>{formatNumber(points)} poin</span>
+        <span>{formatNumber(points)}&nbsp;poin</span>
       </p>
       <p className={stamped ? 'nota-stamp is-on' : 'nota-stamp'}>
         {stamped ? 'MENUNGGU TIMBANG' : 'BELUM DIBUAT'}

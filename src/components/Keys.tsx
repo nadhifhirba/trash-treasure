@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Mark } from '@/components/Mark';
 import { formatNumber } from '@/lib/market';
 import { useTrashTreasureStore } from '@/lib/store';
 
@@ -18,24 +19,25 @@ export function Keys() {
 
   return (
     <header className="keys">
-      <span className="key key-mark">
-        <span className="plate">Bursa Sampah</span>
-      </span>
+      <Link href="/" className="key key-mark" aria-label="Bursa Sampah, ke halaman harga">
+        <Mark />
+        <span className="wordmark">Bursa Sampah</span>
+      </Link>
       <nav className="keys-nav" aria-label="Navigasi utama">
-        {keys.map((key) => (
+        {keys.map((item) => (
           <Link
-            key={key.href}
-            href={key.href}
+            key={item.href}
+            href={item.href}
             className="key"
-            aria-current={pathname === key.href ? 'page' : undefined}
+            aria-current={pathname === item.href ? 'page' : undefined}
           >
-            {key.label}
+            {item.label}
           </Link>
         ))}
       </nav>
       <p className="key key-saldo">
         <span>Saldo</span>
-        <span className="fig">{formatNumber(saldo)} poin</span>
+        <span className="fig">{formatNumber(saldo)}&nbsp;poin</span>
       </p>
     </header>
   );

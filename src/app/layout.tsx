@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: '%s · Bursa Sampah',
   },
   description:
-    'Harga tiap material sampah di Bursa Sampah Bandung, dalam poin per kilogram. Jual per kilogram, pesan jemput, tukar poin jadi tunai di TPS.',
+    'Harga tiap material sampah di Bursa Sampah Bandung, dalam poin per kilogram. Buat tiket jual, jadwalkan jemput, tukar poin jadi tunai di TPS.',
 };
 
 export const viewport: Viewport = {

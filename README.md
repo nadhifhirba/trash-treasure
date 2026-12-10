@@ -9,8 +9,8 @@ Sampah rumah tangga dinilai seperti komoditas: papan harga per material, saldo p
 ## What it does
 
 - **Papan harga** — papan harga lima material (plastik, kertas, logam, kaca, elektronik), perubahan pekan ini, dan nilai setoran Anda per material.
-- **Jual sampah** — tombol Jual di tiap baris papan membuka tiket order; nilai poin terhitung langsung.
-- **Jemput** — order penjemputan dengan alamat, waktu, daftar material, dan status order.
+- **Tiket jual** — pilih baris di papan, isi berat, tiket dan nota timbang terhitung langsung; kurang dari 500 poin ditampilkan sebagai sisa menuju tukar tunai.
+- **Tiket jemput** — alamat, tanggal dan jam dipilih dari chip, perkiraan poin untuk 10 kg, dan batal dengan konfirmasi.
 - **Riset** — panduan memilah, tips daur ulang, dan fakta dampak.
 
 Harga di papan memakai satuan poin per kilogram, sama dengan nilai yang dipakai saat menyetor. Deret tujuh pekan adalah data contoh untuk memperlihatkan arah harga, bukan feed pasar sungguhan.

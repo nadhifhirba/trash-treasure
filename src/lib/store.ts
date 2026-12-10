@@ -6,6 +6,7 @@ export type PickupStatus = 'dijadwalkan' | 'diproses' | 'selesai';
 
 export type Deposit = {
   id: string;
+  no: string;
   userId: string;
   type: WasteType;
   weight_kg: number;
@@ -31,23 +32,29 @@ export const pointRates: Record<WasteType, number> = {
   elektronik: 100,
 };
 
-const format = (date: Date) => date.toISOString();
-
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
+const ticketNo = (date: Date, seq: number) => {
+  const wib = new Date(date.getTime() + 7 * 3600 * 1000);
+  const day = String(wib.getUTCDate()).padStart(2, '0');
+  const month = String(wib.getUTCMonth() + 1).padStart(2, '0');
+  return `BS-${day}${month}-${String(seq).padStart(3, '0')}`;
+};
+
 const seedDeposits: Deposit[] = [
-  { id: 'dep-1', userId: 'user-001', type: 'plastik', weight_kg: 2.4, points: 120, date: format(new Date('2026-12-02T08:15:00Z')), status: 'selesai' },
-  { id: 'dep-2', userId: 'user-001', type: 'kertas', weight_kg: 3.2, points: 128, date: format(new Date('2026-12-04T06:40:00Z')), status: 'selesai' },
-  { id: 'dep-3', userId: 'user-001', type: 'logam', weight_kg: 1.7, points: 136, date: format(new Date('2026-12-06T08:30:00Z')), status: 'diproses' },
-  { id: 'dep-4', userId: 'user-001', type: 'kaca', weight_kg: 2, points: 60, date: format(new Date('2026-12-07T05:10:00Z')), status: 'selesai' },
-  { id: 'dep-5', userId: 'user-001', type: 'elektronik', weight_kg: 1.1, points: 110, date: format(new Date('2026-12-08T07:25:00Z')), status: 'menunggu' },
+  { id: 'dep-1', no: 'BS-0312-041', userId: 'user-001', type: 'plastik', weight_kg: 2.7, points: 135, date: '2026-12-03T01:15:00Z', status: 'selesai' },
+  { id: 'dep-2', no: 'BS-0512-009', userId: 'user-001', type: 'kertas', weight_kg: 3.2, points: 128, date: '2026-12-05T03:40:00Z', status: 'selesai' },
+  { id: 'dep-3', no: 'BS-0712-022', userId: 'user-001', type: 'logam', weight_kg: 1.7, points: 136, date: '2026-12-07T01:30:00Z', status: 'selesai' },
+  { id: 'dep-4', no: 'BS-0812-017', userId: 'user-001', type: 'kaca', weight_kg: 2.3, points: 69, date: '2026-12-08T05:10:00Z', status: 'selesai' },
+  { id: 'dep-5', no: 'BS-0912-030', userId: 'user-001', type: 'elektronik', weight_kg: 1.1, points: 110, date: '2026-12-09T02:25:00Z', status: 'menunggu' },
+  { id: 'dep-6', no: 'BS-1012-004', userId: 'user-001', type: 'plastik', weight_kg: 0.9, points: 45, date: '2026-12-10T01:10:00Z', status: 'diproses' },
 ];
 
 const seedPickups: Pickup[] = [
   {
     id: 'pick-1',
     address: 'Jl. Melati No. 12, Bandung',
-    date: format(new Date('2026-12-11T07:30:00Z')),
+    date: '2026-12-11T03:00:00Z',
     items: ['plastik', 'kertas'],
     notes: 'Mohon hubungi 10 menit sebelum tiba',
     status: 'dijadwalkan',
@@ -55,7 +62,7 @@ const seedPickups: Pickup[] = [
   {
     id: 'pick-2',
     address: 'Perumahan Asri Blok C-8, Cimahi',
-    date: format(new Date('2026-12-09T03:00:00Z')),
+    date: '2026-12-10T03:00:00Z',
     items: ['logam', 'elektronik'],
     notes: 'Ada 2 karung kecil dan 1 printer rusak',
     status: 'diproses',
@@ -68,29 +75,33 @@ type Store = {
   userPoints: number;
   addDeposit: (input: { userId: string; type: WasteType; weight_kg: number; status?: DepositStatus }) => Deposit;
   addPickup: (input: { address: string; date: string; items: WasteType[]; notes?: string }) => Pickup;
+  cancelPickup: (id: string) => void;
 };
 
 export const useTrashTreasureStore = create<Store>((set) => ({
   deposits: seedDeposits,
   pickups: seedPickups,
-  userPoints: seedDeposits.filter((deposit) => deposit.status !== 'menunggu').reduce((sum, deposit) => sum + deposit.points, 0),
+  userPoints: seedDeposits.filter((deposit) => deposit.status === 'selesai').reduce((sum, deposit) => sum + deposit.points, 0),
   addDeposit: ({ userId, type, weight_kg, status = 'menunggu' }) => {
     const points = Math.round(weight_kg * pointRates[type]);
-    const newDeposit: Deposit = {
-      id: makeId('dep'),
-      userId,
-      type,
-      weight_kg,
-      points,
-      date: format(new Date()),
-      status,
-    };
+    const now = new Date();
+    let created!: Deposit;
 
-    set((state) => ({
-      deposits: [newDeposit, ...state.deposits],
-    }));
+    set((state) => {
+      created = {
+        id: makeId('dep'),
+        no: ticketNo(now, state.deposits.length + 36),
+        userId,
+        type,
+        weight_kg,
+        points,
+        date: now.toISOString(),
+        status,
+      };
+      return { deposits: [created, ...state.deposits] };
+    });
 
-    return newDeposit;
+    return created;
   },
   addPickup: ({ address, date, items, notes }) => {
     const newPickup: Pickup = {
@@ -108,6 +119,7 @@ export const useTrashTreasureStore = create<Store>((set) => ({
 
     return newPickup;
   },
+  cancelPickup: (id) => set((state) => ({ pickups: state.pickups.filter((pickup) => pickup.id !== id) })),
 }));
 
 export const getEstimatedPoints = (type: WasteType, weightKg: number) => Math.round(weightKg * pointRates[type]);

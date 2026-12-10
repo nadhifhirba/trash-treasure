@@ -1,63 +1,100 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { materials } from '@/lib/market';
+import { Disclosure } from '@/components/Disclosure';
+import { F } from '@/components/F';
+import { formatNumber, materials } from '@/lib/market';
+import { useNow } from '@/lib/now';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
-import { formatDateTime, wasteLabels } from '@/lib/utils';
+import { MIN_PICKUP_KG } from '@/lib/ticket';
+import { formatDateTime, isoDay, wasteLabels } from '@/lib/utils';
 
 const slots = ['08.00', '10.00', '13.00', '15.00'];
+const weekdays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const MIN_ADDRESS = 12;
+const MAX_NOTES = 160;
 
 const statusLabels = {
-  dijadwalkan: 'Dijadwalkan',
-  diproses: 'Di jalan',
+  dijadwalkan: 'Terjadwal',
+  diproses: 'Petugas di jalan',
   selesai: 'Selesai',
 } as const;
+
+const dayChips = (from: Date) => {
+  const chips: { value: string; weekday: string; day: string; month: string }[] = [];
+  for (let offset = 0; chips.length < 7 && offset < 14; offset += 1) {
+    const date = new Date(from.getTime() + offset * 86400000);
+    const value = isoDay(date);
+    const parsed = new Date(`${value}T12:00:00Z`);
+    if (parsed.getUTCDay() === 0) continue;
+    chips.push({
+      value,
+      weekday: weekdays[parsed.getUTCDay()],
+      day: String(parsed.getUTCDate()),
+      month: new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', month: 'short' }).format(parsed),
+    });
+  }
+  return chips;
+};
+
+const hourOf = (slot: string) => Number(slot.slice(0, 2));
+const wibHour = (date: Date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', hourCycle: 'h23' }).format(date));
 
 export default function JemputPage() {
   const pickups = useTrashTreasureStore((state) => state.pickups);
   const addPickup = useTrashTreasureStore((state) => state.addPickup);
+  const cancelPickup = useTrashTreasureStore((state) => state.cancelPickup);
+  const now = useNow();
+  const days = dayChips(now);
+  const todayValue = isoDay(now);
 
   const [address, setAddress] = useState('');
   const [day, setDay] = useState('');
   const [slot, setSlot] = useState('');
-  const [today, setToday] = useState('2026-12-09');
   const [notes, setNotes] = useState('');
-  const [selected, setSelected] = useState<WasteType[]>(['plastik', 'kertas']);
-  const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [selected, setSelected] = useState<WasteType[]>([]);
+  const [touched, setTouched] = useState(false);
+  const [saved, setSaved] = useState('');
+  const [confirming, setConfirming] = useState('');
+
+  const slotOff = (time: string) => day === todayValue && hourOf(time) <= wibHour(now);
 
   useEffect(() => {
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    setToday(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
-  }, []);
+    if (slot && slotOff(slot)) setSlot('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, now]);
 
-  const missing = [
-    address.trim() ? '' : 'alamat',
-    day && slot ? '' : 'tanggal dan jam',
-    selected.length ? '' : 'jenis sampah',
-  ].filter(Boolean);
+  const addressProblem = !address.trim()
+    ? 'Alamat belum diisi. Tulis jalan, nomor, dan kota.'
+    : address.trim().length < MIN_ADDRESS
+      ? 'Alamat terlalu pendek. Tulis jalan, nomor, dan kota.'
+      : '';
+  const itemsProblem = selected.length ? '' : 'Pilih minimal satu jenis sampah.';
+  const missing = [addressProblem ? 'alamat' : '', itemsProblem ? 'jenis sampah' : '', day ? '' : 'tanggal', slot ? '' : 'jam'].filter(Boolean);
+  const ready = missing.length === 0;
+
+  const rates = selected.map((type) => materials.find((item) => item.type === type)?.rate ?? 0);
+  const low = rates.length ? Math.min(...rates) * MIN_PICKUP_KG : 0;
+  const high = rates.length ? Math.max(...rates) * MIN_PICKUP_KG : 0;
 
   const toggle = (type: WasteType) => {
-    setSaved(false);
+    setSaved('');
     setSelected((current) => (current.includes(type) ? current.filter((item) => item !== type) : [...current, type]));
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (missing.length) {
-      setSaved(false);
-      setError(`Belum lengkap: ${missing.join(', ')}.`);
-      return;
-    }
-    addPickup({ address: address.trim(), date: new Date(`${day}T${slot.replace('.', ':')}`).toISOString(), items: selected, notes: notes.trim() });
-    setError('');
-    setSaved(true);
+    setTouched(true);
+    if (!ready) return;
+    const made = addPickup({ address: address.trim(), date: new Date(`${day}T${slot.replace('.', ':')}:00+07:00`).toISOString(), items: selected, notes: notes.trim() });
+    setSaved(`Tiket jemput tercatat untuk ${formatDateTime(made.date)}.`);
     setAddress('');
     setDay('');
     setSlot('');
     setNotes('');
-    setSelected(['plastik', 'kertas']);
+    setSelected([]);
+    setTouched(false);
   };
 
   return (
@@ -65,143 +102,239 @@ export default function JemputPage() {
       <section className="grid order" aria-labelledby="pickup-title">
         <div className="order-side">
           <h1 id="pickup-title" className="page-title">
-            Jemput sampah
+            Tiket jemput
           </h1>
           <p className="lede">
-            Lebih dari 10 kg? Jadwalkan jemputan, ditimbang di tempat.
+            Mulai <F>{MIN_PICKUP_KG}</F> kg, ditimbang di tempat. Kurang dari itu, antar sendiri.
           </p>
+          <ul className="facts">
+            <li>
+              <span>Jam jemput</span>
+              <F>08.00 sampai 16.00&nbsp;WIB</F>
+            </li>
+            <li>
+              <span>Hari</span>
+              <span>Senin sampai Sabtu</span>
+            </li>
+            <li>
+              <span>Wilayah</span>
+              <span>Bandung dan Cimahi</span>
+            </li>
+          </ul>
         </div>
 
         <form className="order-main sheet" onSubmit={handleSubmit} noValidate>
           <div className="sheet-row">
             <label htmlFor="address" className="field-label">
-              Alamat
+              Alamat jemput
             </label>
-            <textarea
-              id="address"
-              className="field"
-              rows={2}
-              value={address}
-              autoComplete="street-address"
-              placeholder="Jl. Cihampelas 10, RT 03/RW 05, Bandung"
-              onChange={(event) => {
-                setAddress(event.target.value);
-                setSaved(false);
-              }}
-            />
-          </div>
-          <div className="sheet-row">
-            <label htmlFor="when" className="field-label">
-              Tanggal dan jam
-            </label>
-            <div className="when-pick">
-              <input
-                id="when"
-                className="field field-date fig"
-                type="date"
-                min={today}
-                value={day}
+            <div>
+              <textarea
+                id="address"
+                className="field"
+                rows={2}
+                value={address}
+                autoComplete="street-address"
+                placeholder="Jl. Cihampelas 10, RT 03/RW 05, Bandung"
+                aria-invalid={touched && addressProblem ? true : undefined}
+                aria-describedby="address-note"
                 onChange={(event) => {
-                  setDay(event.target.value);
-                  setSaved(false);
+                  setAddress(event.target.value);
+                  setSaved('');
                 }}
+                onBlur={() => setTouched(true)}
               />
-              <div className="toggles" role="group" aria-label="Jam jemput, sesi 08.00 sampai 16.00 WIB">
-                {slots.map((time) => (
-                  <button
-                    type="button"
-                    key={time}
-                    className="toggle fig"
-                    aria-pressed={slot === time}
-                    onClick={() => {
-                      setSlot(time);
-                      setSaved(false);
-                    }}
-                  >
-                    {slot === time ? '✓ ' : ''}
-                    {time}
-                  </button>
+              <p id="address-note" className={touched && addressProblem ? 'note note-bad' : 'note'} role={touched && addressProblem ? 'alert' : undefined}>
+                {touched && addressProblem ? addressProblem : 'Alamat lengkap dengan RT/RW supaya petugas tidak salah rumah.'}
+              </p>
+            </div>
+          </div>
+
+          <fieldset className="sheet-row">
+            <legend className="field-label">Tanggal jemput</legend>
+            <div>
+              <div className="toggles" role="radiogroup" aria-label="Tanggal jemput">
+                {days.map((chip) => (
+                  <label className="toggle toggle-day" key={chip.value}>
+                    <input
+                      type="radio"
+                      name="day"
+                      value={chip.value}
+                      checked={day === chip.value}
+                      onChange={() => {
+                        setDay(chip.value);
+                        setSaved('');
+                      }}
+                    />
+                    <span className="toggle-top">{chip.weekday}</span>
+                    <span className="fig toggle-main">
+                      {chip.day} {chip.month}
+                    </span>
+                  </label>
                 ))}
               </div>
-            </div>
-          </div>
-          <fieldset className="sheet-row">
-            <legend className="field-label">Jenis sampah, boleh lebih dari satu</legend>
-            <div className="toggles">
-              {materials.map((material) => (
-                <button
-                  type="button"
-                  key={material.type}
-                  className="toggle"
-                  aria-pressed={selected.includes(material.type)}
-                  onClick={() => toggle(material.type)}
-                >
-                  {selected.includes(material.type) ? '✓ ' : ''}
-                  {material.name}
-                </button>
-              ))}
+              <p className={touched && !day ? 'note note-bad' : 'note'}>
+                {touched && !day ? 'Pilih tanggal jemput.' : 'Minggu libur. Hari ini hanya untuk jam yang belum lewat.'}
+              </p>
             </div>
           </fieldset>
+
+          <fieldset className="sheet-row">
+            <legend className="field-label">Jam jemput</legend>
+            <div>
+              <div className="toggles" role="radiogroup" aria-label="Jam jemput">
+                {slots.map((time) => (
+                  <label className={slotOff(time) ? 'toggle is-off' : 'toggle'} key={time}>
+                    <input
+                      type="radio"
+                      name="slot"
+                      value={time}
+                      checked={slot === time}
+                      disabled={slotOff(time)}
+                      onChange={() => {
+                        setSlot(time);
+                        setSaved('');
+                      }}
+                    />
+                    <span className="fig toggle-main">{time}</span>
+                  </label>
+                ))}
+              </div>
+              <p className={touched && !slot ? 'note note-bad' : 'note'}>
+                {touched && !slot ? 'Pilih jam jemput.' : 'Jam yang sudah lewat hari ini tidak bisa dipilih.'}
+              </p>
+            </div>
+          </fieldset>
+
+          <fieldset className="sheet-row">
+            <legend className="field-label">Jenis sampah</legend>
+            <div>
+              <div className="toggles">
+                {materials.map((material) => (
+                  <label className="toggle" key={material.type}>
+                    <input type="checkbox" checked={selected.includes(material.type)} onChange={() => toggle(material.type)} />
+                    <span className="toggle-main">{material.name}</span>
+                  </label>
+                ))}
+              </div>
+              <p className={touched && itemsProblem ? 'note note-bad' : 'note'}>
+                {touched && itemsProblem ? (
+                  itemsProblem
+                ) : selected.length ? (
+                  <>
+                    Perkiraan <F>{MIN_PICKUP_KG}</F> kg: <F>{formatNumber(low)}</F>
+                    {high !== low ? (
+                      <>
+                        {' '}sampai <F>{formatNumber(high)}</F>
+                      </>
+                    ) : null}
+                    &nbsp;poin, pasti setelah ditimbang.
+                  </>
+                ) : (
+                  'Boleh lebih dari satu. Perkiraan poin muncul setelah memilih.'
+                )}
+              </p>
+            </div>
+          </fieldset>
+
           <div className="sheet-row">
             <label htmlFor="notes" className="field-label">
-              Catatan
+              Catatan untuk petugas
             </label>
-            <textarea
-              id="notes"
-              className="field"
-              rows={2}
-              value={notes}
-              placeholder="Dua karung di teras, pagar biru"
-              onChange={(event) => setNotes(event.target.value)}
-            />
-          </div>
-          <div className="sheet-row sheet-send">
-            <span className="field-label">Pesan</span>
             <div>
-              <p className="note">Pesanan belum terkirim ke petugas, hanya tercatat di HP ini.</p>
-              <button type="submit" className="go">
-                Catat jadwal jemput
+              <textarea
+                id="notes"
+                className="field"
+                rows={2}
+                maxLength={MAX_NOTES}
+                value={notes}
+                placeholder="Dua karung di teras, pagar biru"
+                aria-describedby="notes-note"
+                onChange={(event) => setNotes(event.target.value)}
+              />
+              <p id="notes-note" className="note">
+                Boleh dikosongkan. <F>{notes.length}</F> dari <F>{MAX_NOTES}</F> huruf.
+              </p>
+            </div>
+          </div>
+
+          <div className="sheet-row sheet-send">
+            <span className="field-label" aria-hidden="true" />
+            <div className="send-bar">
+              <button type="submit" className="go" disabled={!ready} aria-describedby="send-reason">
+                Buat tiket jemput
               </button>
-              {error ? (
-                <p className="note note-bad" role="alert">
-                  {error}
+              <p id="send-reason" className={ready ? 'note' : 'note note-reason'} role="status">
+                {ready ? 'Semua terisi. Tiket jemput siap dibuat.' : `Belum bisa dibuat. Lengkapi dulu: ${missing.join(', ')}.`}
+              </p>
+            </div>
+          </div>
+          <div className="sheet-row">
+            <span className="field-label" aria-hidden="true" />
+            <div className="send-after">
+              {saved ? (
+                <p className="made" role="status">
+                  <Check size={20} aria-hidden="true" />
+                  <span>{saved} Daftar tiket ada di bawah.</span>
                 </p>
-              ) : (
-                <p className={saved ? 'filled' : 'note'} role="status">
-                  {saved
-                    ? 'Jadwal tercatat. Lihat daftar jadwal di bawah.'
-                    : 'Jam jemput hanya dalam sesi 08.00 sampai 16.00 WIB. Di bawah 10 kg, antar sendiri ke TPS.'}
-                </p>
-              )}
+              ) : null}
+              <Disclosure title="Belum terkirim ke petugas.">
+                Tiket jemput hanya tersimpan di HP ini. Jemputan baru pasti setelah petugas TPS menghubungi Anda.
+              </Disclosure>
             </div>
           </div>
         </form>
       </section>
 
-      <section className="grid rows-block at-main" aria-labelledby="schedule-heading">
+      <section className="grid rows-block" aria-labelledby="schedule-heading">
         <div className="rail">
-          <h2 id="schedule-heading">Jadwal jemput</h2>
-          <p>{pickups.length} pesanan</p>
+          <h2 id="schedule-heading">Tiket jemput</h2>
+          <p>
+            <F>{pickups.length}</F> tiket, urut dari yang terdekat.
+          </p>
         </div>
         {pickups.length === 0 ? (
-          <p className="rows empty">Belum ada jadwal. Pesanan pertama muncul di sini.</p>
+          <p className="rows empty">Belum ada tiket jemput. Tiket pertama Anda muncul di sini.</p>
         ) : (
           <ol className="rows">
             {[...pickups]
               .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
               .map((pickup) => (
-              <li className="row pickup-row" key={pickup.id}>
-                <span className="when">{formatDateTime(pickup.date)}</span>
-                <span className="pickup-where">
-                  {pickup.address}
-                  {pickup.notes ? <span className="muted">{pickup.notes}</span> : null}
-                </span>
-                <span className="pickup-what">
-                  {pickup.items.map((item) => wasteLabels[item]).join(', ')}
-                </span>
-                <span className={`r state state-${pickup.status}`}>{statusLabels[pickup.status]}</span>
-              </li>
-            ))}
+                <li className="row pickup-row" key={pickup.id}>
+                  <span className="when fig">{formatDateTime(pickup.date)}</span>
+                  <span className="pickup-where">
+                    {pickup.address}
+                    {pickup.notes ? <span className="muted">{pickup.notes}</span> : null}
+                  </span>
+                  <span className="pickup-what">{pickup.items.map((item) => wasteLabels[item]).join(', ')}</span>
+                  <span className={`r state state-${pickup.status}`}>{statusLabels[pickup.status]}</span>
+                  <span className="pickup-act">
+                    {pickup.status === 'dijadwalkan' ? (
+                      confirming === pickup.id ? (
+                        <span className="confirm" role="group" aria-label="Konfirmasi batal">
+                          <button
+                            type="button"
+                            className="kill"
+                            onClick={() => {
+                              cancelPickup(pickup.id);
+                              setConfirming('');
+                            }}
+                          >
+                            Ya, batalkan
+                          </button>
+                          <button type="button" className="keep" onClick={() => setConfirming('')}>
+                            Tidak
+                          </button>
+                        </span>
+                      ) : (
+                        <button type="button" className="kill kill-quiet" onClick={() => setConfirming(pickup.id)}>
+                          Batalkan tiket
+                        </button>
+                      )
+                    ) : null}
+                  </span>
+                </li>
+              ))}
           </ol>
         )}
       </section>
