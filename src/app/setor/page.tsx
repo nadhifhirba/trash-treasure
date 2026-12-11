@@ -10,7 +10,7 @@ import { useHydrated } from '@/lib/hydrated';
 import { formatKg, formatNumber, materials } from '@/lib/market';
 import { useNow } from '@/lib/now';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
-import { MAX_KG, POINT_RUPIAH, parseKg, useTicket } from '@/lib/ticket';
+import { MAX_KG, POINT_RUPIAH, checkKg, parseKg, useTicket } from '@/lib/ticket';
 import { formatShortDate } from '@/lib/utils';
 
 const prep = [
@@ -52,15 +52,27 @@ export default function JualPage() {
     if (!hydrated) return;
     const state = useTrashTreasureStore.getState();
     const last = state.deposits.find((deposit) => deposit.id === state.lastTicketId);
-    const requested = new URLSearchParams(window.location.search).get('material');
+    const query = new URLSearchParams(window.location.search);
+    const requested = query.get('material');
     const match = materials.find((item) => item.type === requested);
+    const kg = query.get('kg');
     if (match) {
       setType(match.type);
-      if (last && last.type !== match.type) state.clearLastTicket();
+      if (last && (last.type !== match.type || kg)) state.clearLastTicket();
+      if (kg && checkKg(kg).problem === '') ticket.setWeightRaw(kg);
     } else if (last) {
       setType(last.type);
+      ticket.setWeightRaw(String(last.weight_kg).replace('.', ','));
     }
   }, [hydrated]);
+
+  useEffect(() => {
+    if (!ticket.madeAt) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nota = document.querySelector<HTMLElement>('.order-right .nota');
+    const target = nota && nota.offsetParent && window.innerWidth <= 820 ? nota : document.getElementById('sell-made');
+    target?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+  }, [ticket.madeAt]);
 
   return (
     <>
@@ -141,11 +153,20 @@ export default function JualPage() {
               </p>
             </div>
 
-            <button type="submit" className="go go-wide" disabled={!ticket.valid}>
-              {ticket.valid ? `Buat tiket jual ${formatKg(ticket.kg)} ${material.name.toLowerCase()}` : 'Isi berat yang benar dulu'}
+            <button type="submit" className="go go-wide" disabled={!ticket.valid || Boolean(ticket.filled)} aria-describedby="sell-reason">
+              {ticket.filled
+                ? `Tiket ${ticket.filled.no} sudah dibuat`
+                : ticket.valid
+                  ? `Buat tiket jual ${formatKg(ticket.kg)} ${material.name.toLowerCase()}`
+                  : 'Isi berat yang benar dulu'}
             </button>
+            {ticket.filled ? (
+              <p className="note note-reason" id="sell-reason">
+                Ganti berat atau material untuk membuat tiket berikutnya.
+              </p>
+            ) : null}
 
-            <p className={ticket.filled ? 'made' : 'made made-off'} role="status">
+            <p className={ticket.filled ? 'made' : 'made made-off'} role="status" id="sell-made">
               {ticket.filled ? (
                 <>
                   <Check size={20} aria-hidden="true" />

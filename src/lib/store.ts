@@ -21,6 +21,7 @@ export type Pickup = {
   address: string;
   date: string;
   items: WasteType[];
+  kg?: Partial<Record<WasteType, number>>;
   notes?: string;
   status: PickupStatus;
 };
@@ -57,6 +58,7 @@ const seedPickups: Pickup[] = [
     address: 'Jl. Melati No. 12, Bandung',
     date: '2026-12-11T03:00:00Z',
     items: ['plastik', 'kertas'],
+    kg: { plastik: 6, kertas: 8 },
     notes: 'Mohon hubungi 10 menit sebelum tiba',
     status: 'dijadwalkan',
   },
@@ -65,6 +67,7 @@ const seedPickups: Pickup[] = [
     address: 'Perumahan Asri Blok C-8, Cimahi',
     date: '2026-12-10T03:00:00Z',
     items: ['logam', 'elektronik'],
+    kg: { logam: 7, elektronik: 4 },
     notes: 'Ada 2 karung kecil dan 1 printer rusak',
     status: 'diproses',
   },
@@ -77,7 +80,7 @@ type Store = {
   lastTicketId: string | null;
   clearLastTicket: () => void;
   addDeposit: (input: { userId: string; type: WasteType; weight_kg: number; status?: DepositStatus }) => Deposit;
-  addPickup: (input: { address: string; date: string; items: WasteType[]; notes?: string }) => Pickup;
+  addPickup: (input: { address: string; date: string; items: WasteType[]; kg: Partial<Record<WasteType, number>>; notes?: string }) => Pickup;
   cancelPickup: (id: string) => void;
 };
 
@@ -110,12 +113,13 @@ export const useTrashTreasureStore = create<Store>()(
 
         return created;
       },
-      addPickup: ({ address, date, items, notes }) => {
+      addPickup: ({ address, date, items, kg, notes }) => {
         const newPickup: Pickup = {
           id: makeId('pick'),
           address,
           date,
           items,
+          kg,
           notes,
           status: 'dijadwalkan',
         };

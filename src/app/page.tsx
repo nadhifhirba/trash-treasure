@@ -40,6 +40,7 @@ export default function HargaPage() {
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 6);
   const latest = book[0];
+  const weekStart = new Date(now.getTime() - 6 * 86400000);
 
   const pick = (kind: WasteType) => {
     setType(kind);
@@ -80,10 +81,10 @@ export default function HargaPage() {
             <Spark values={quote.week} tone={tone} className="quote-spark" />
             <p className="trend-axis">
               <span>
-                <F>{formatDay(new Date('2026-12-04T03:00:00Z'))}</F>: <F>{quote.week[0]}</F>
+                <F>{formatDay(weekStart)}</F>: <F>{quote.week[0]}</F>
               </span>
               <span>
-                <F>{formatDay(new Date('2026-12-10T03:00:00Z'))}</F>: <F className={tone}>{quote.week[quote.week.length - 1]}</F>
+                Hari ini, <F>{formatDay(now)}</F>: <F className={tone}>{quote.week[quote.week.length - 1]}</F>
               </span>
             </p>
           </div>
@@ -127,7 +128,7 @@ export default function HargaPage() {
             <span>Material</span>
             <span className="r">Poin/kg</span>
             <span className="r">Dari kemarin</span>
-            <span className="r">Sejak 4 Des</span>
+            <span className="r">Sejak {formatDay(weekStart)}</span>
             <span className="r">Tiket Anda</span>
           </div>
           {materials.map((material) => {

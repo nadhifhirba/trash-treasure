@@ -472,8 +472,8 @@ a.key[aria-current='page'] {
 }
 
 .go:disabled {
-  background: transparent;
-  border: 1px dashed var(--rule-hi);
+  background: var(--press);
+  border: 1px solid var(--rule);
   color: var(--mute);
   cursor: not-allowed;
   transform: none;
@@ -880,6 +880,10 @@ button.row:active {
   margin-top: 8px;
 }
 
+.weigh .note-bad {
+  padding-bottom: 8px;
+}
+
 .order-right {
   padding-top: 20px;
 }
@@ -1176,7 +1180,147 @@ button.row:active {
 }
 
 .pickup-what {
+  display: grid;
+  gap: 4px;
   color: var(--ink-soft);
+}
+
+.pickup-what .muted,
+.state-note {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.state-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--mute);
+}
+
+.pickup-row.is-past {
+  color: var(--mute);
+}
+
+.pickup-row.is-past .pickup-where {
+  color: var(--ink-soft);
+}
+
+.inline-link {
+  color: var(--go);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inline-link:hover {
+  color: var(--go-hi);
+}
+
+.sack {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.sack-weights {
+  display: grid;
+  gap: 8px;
+}
+
+.sack-weight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.sack-name {
+  font-weight: 700;
+}
+
+.sack-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sack-input .field.fig {
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: 22px;
+  text-align: right;
+}
+
+.sack-unit {
+  color: var(--mute);
+}
+
+.sack-pts {
+  justify-self: end;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.sack-bar {
+  position: relative;
+  display: flex;
+  height: 28px;
+  margin-top: 20px;
+  background: var(--press);
+  border: 1px solid var(--rule-hi);
+}
+
+.sack-fill {
+  height: 100%;
+  background: var(--go);
+  box-shadow: inset -2px 0 0 var(--field);
+}
+
+.sack-kertas {
+  background: var(--chalk);
+}
+
+.sack-logam {
+  background: var(--go-lo);
+}
+
+.sack-kaca {
+  background: var(--mute);
+}
+
+.sack-elektronik {
+  background: var(--go-hi);
+}
+
+.sack-line {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  border-left: 2px solid var(--ink);
+}
+
+.sack-line span {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding-bottom: 2px;
+  color: var(--ink);
+  font-family: var(--figs);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sack-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.sack-sum > .fig {
+  font-size: 32px;
+  font-weight: 700;
 }
 
 .pickup-act {
@@ -1467,7 +1611,7 @@ button.row:active {
     margin-top: 0;
   }
 
-  .order-left .go-wide {
+  .order-left .go-wide:enabled {
     position: sticky;
     bottom: 8px;
     z-index: 2;
@@ -1494,7 +1638,7 @@ button.row:active {
     row-gap: 16px;
   }
 
-  .sheet-send {
+  .sheet-send.is-ready {
     position: sticky;
     bottom: 0;
     z-index: 2;

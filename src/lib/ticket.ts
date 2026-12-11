@@ -32,6 +32,7 @@ export function useTicket(type: WasteType) {
   const clearLast = useTrashTreasureStore((state) => state.clearLastTicket);
   const filled = useTrashTreasureStore((state) => state.deposits.find((deposit) => deposit.id === state.lastTicketId) ?? null);
   const [weight, setWeightRaw] = useState('1');
+  const [madeAt, setMadeAt] = useState(0);
 
   const { kg, problem } = checkKg(weight);
   const valid = problem === '';
@@ -44,14 +45,16 @@ export function useTicket(type: WasteType) {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!valid) return;
+    if (!valid || filled) return;
     addDeposit({ userId: 'user-001', type, weight_kg: kg, status: 'menunggu' });
-    setWeightRaw('1');
+    setMadeAt(Date.now());
   };
 
   return {
     weight,
     setWeight,
+    setWeightRaw,
+    madeAt,
     kg,
     valid,
     estimate,
