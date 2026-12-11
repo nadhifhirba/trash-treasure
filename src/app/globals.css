@@ -13,11 +13,8 @@
   --hint: #8f8f8f;
   --off: #8f8f8f;
   --chalk: #e9e4d2;
-  --dash: #9a978a;
-  --slate: #0d130f;
   --paper: #ece6d3;
   --paper-ink: #1b1b17;
-  --flash: rgba(0, 210, 106, 0.22);
   --go: #00d26a;
   --go-hi: #3fe58d;
   --go-lo: #00a854;
@@ -326,6 +323,26 @@ a.key[aria-current='page'] {
   font-size: 28px;
   font-weight: 600;
   line-height: 1;
+}
+
+.latest-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--mute);
+  font-size: 16px;
+}
+
+.latest-what {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ticket > .go {
+  margin-top: 4px;
 }
 
 /* fields and buttons */
@@ -720,19 +737,6 @@ button.row:active {
   background: var(--go);
 }
 
-.book-row.is-new {
-  animation: fill 2400ms var(--ease) both;
-}
-
-@keyframes fill {
-  from {
-    background: var(--flash);
-  }
-  to {
-    background: transparent;
-  }
-}
-
 .prose-row {
   align-items: baseline;
   padding: 20px 0;
@@ -748,26 +752,31 @@ button.row:active {
   max-width: 62ch;
 }
 
-/* enamel price board */
+/* price board */
 
 .chalk {
   padding: 0 20px 8px;
-  border: 8px solid var(--chalk);
-  background: var(--slate);
-  box-shadow: inset 0 0 0 2px var(--field);
+  border: 1px solid var(--rule-hi);
+  border-top: 2px solid var(--ink);
+  background: var(--lift);
 }
 
 .chalk .board-row {
-  border-bottom: 1px dashed var(--dash);
+  border-bottom: 1px dashed var(--rule);
+}
+
+.chalk .board-row:last-child {
+  border-bottom: 0;
 }
 
 .chalk .row-head {
-  border-bottom: 2px solid var(--chalk);
-  color: var(--chalk);
+  border-bottom: 1px solid var(--rule-hi);
+  color: var(--mute);
 }
 
-.chalk .price {
-  color: var(--chalk);
+.chalk button.row:hover,
+.chalk .board-row[aria-pressed='true'] {
+  background: var(--press);
 }
 
 /* weighing slip */
@@ -1130,6 +1139,26 @@ button.row:active {
   content: none !important;
 }
 
+.day-field {
+  container-type: inline-size;
+}
+
+.toggles-days {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.toggles-days .toggle {
+  min-width: 0;
+  padding: 4px 10px;
+}
+
+@container (max-width: 600px) {
+  .toggles-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .pickup-row {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: start;
@@ -1230,6 +1259,13 @@ button.row:active {
 .archive-row .accept {
   grid-column: span 2;
   color: var(--ink-soft);
+}
+
+.archive-row .go {
+  justify-self: stretch;
+  width: 100%;
+  padding: 0 12px;
+  text-align: center;
 }
 
 .cost {
@@ -1500,16 +1536,16 @@ button.row:active {
   }
 
   .quote-spark {
-    display: none;
+    height: 48px;
   }
 
   .quote-trend {
-    margin-top: 8px;
+    margin-top: 16px;
   }
 
   .trend-axis {
-    justify-content: flex-start;
-    gap: 20px;
+    gap: 12px;
+    font-size: 15px;
   }
 
   .ticket-head {
@@ -1655,7 +1691,6 @@ button.row:active {
 
   .archive-row .go {
     grid-area: go;
-    justify-self: start;
   }
 
   .sheet-row {
@@ -1683,8 +1718,7 @@ button.row:active {
 @media (prefers-reduced-motion: reduce) {
   .tape-track,
   .quote-price .fig,
-  .nota-stamp.is-on,
-  .book-row.is-new {
+  .nota-stamp.is-on {
     animation: none;
   }
 
@@ -1694,10 +1728,6 @@ button.row:active {
 
   .tape-run[aria-hidden='true'] {
     display: none;
-  }
-
-  .book-row.is-new {
-    background: var(--lift);
   }
 
   .go,

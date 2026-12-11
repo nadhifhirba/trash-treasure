@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type WasteType = 'plastik' | 'kertas' | 'logam' | 'kaca' | 'elektronik';
 export type DepositStatus = 'menunggu' | 'diproses' | 'selesai';
@@ -73,53 +74,67 @@ type Store = {
   deposits: Deposit[];
   pickups: Pickup[];
   userPoints: number;
+  lastTicketId: string | null;
+  clearLastTicket: () => void;
   addDeposit: (input: { userId: string; type: WasteType; weight_kg: number; status?: DepositStatus }) => Deposit;
   addPickup: (input: { address: string; date: string; items: WasteType[]; notes?: string }) => Pickup;
   cancelPickup: (id: string) => void;
 };
 
-export const useTrashTreasureStore = create<Store>((set) => ({
-  deposits: seedDeposits,
-  pickups: seedPickups,
-  userPoints: seedDeposits.filter((deposit) => deposit.status === 'selesai').reduce((sum, deposit) => sum + deposit.points, 0),
-  addDeposit: ({ userId, type, weight_kg, status = 'menunggu' }) => {
-    const points = Math.round(weight_kg * pointRates[type]);
-    const now = new Date();
-    let created!: Deposit;
+export const useTrashTreasureStore = create<Store>()(
+  persist(
+    (set) => ({
+      deposits: seedDeposits,
+      pickups: seedPickups,
+      userPoints: seedDeposits.filter((deposit) => deposit.status === 'selesai').reduce((sum, deposit) => sum + deposit.points, 0),
+      lastTicketId: null,
+      clearLastTicket: () => set({ lastTicketId: null }),
+      addDeposit: ({ userId, type, weight_kg, status = 'menunggu' }) => {
+        const points = Math.round(weight_kg * pointRates[type]);
+        const now = new Date();
+        let created!: Deposit;
 
-    set((state) => {
-      created = {
-        id: makeId('dep'),
-        no: ticketNo(now, state.deposits.length + 36),
-        userId,
-        type,
-        weight_kg,
-        points,
-        date: now.toISOString(),
-        status,
-      };
-      return { deposits: [created, ...state.deposits] };
-    });
+        set((state) => {
+          created = {
+            id: makeId('dep'),
+            no: ticketNo(now, state.deposits.length + 36),
+            userId,
+            type,
+            weight_kg,
+            points,
+            date: now.toISOString(),
+            status,
+          };
+          return { deposits: [created, ...state.deposits], lastTicketId: created.id };
+        });
 
-    return created;
-  },
-  addPickup: ({ address, date, items, notes }) => {
-    const newPickup: Pickup = {
-      id: makeId('pick'),
-      address,
-      date,
-      items,
-      notes,
-      status: 'dijadwalkan',
-    };
+        return created;
+      },
+      addPickup: ({ address, date, items, notes }) => {
+        const newPickup: Pickup = {
+          id: makeId('pick'),
+          address,
+          date,
+          items,
+          notes,
+          status: 'dijadwalkan',
+        };
 
-    set((state) => ({
-      pickups: [newPickup, ...state.pickups],
-    }));
+        set((state) => ({
+          pickups: [newPickup, ...state.pickups],
+        }));
 
-    return newPickup;
-  },
-  cancelPickup: (id) => set((state) => ({ pickups: state.pickups.filter((pickup) => pickup.id !== id) })),
-}));
+        return newPickup;
+      },
+      cancelPickup: (id) => set((state) => ({ pickups: state.pickups.filter((pickup) => pickup.id !== id) })),
+    }),
+    {
+      name: 'bursa-sampah',
+      storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
+      partialize: ({ deposits, pickups, userPoints, lastTicketId }) => ({ deposits, pickups, userPoints, lastTicketId }),
+    },
+  ),
+);
 
 export const getEstimatedPoints = (type: WasteType, weightKg: number) => Math.round(weightKg * pointRates[type]);

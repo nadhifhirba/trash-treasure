@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { IBM_Plex_Mono, Manrope } from 'next/font/google';
+import { Hydrate } from '@/components/Hydrate';
 import { Keys } from '@/components/Keys';
 import { Tape } from '@/components/Tape';
 import './globals.css';
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" className={`${manrope.variable} ${plexMono.variable}`}>
       <body>
+        <Hydrate />
         <a href="#main" className="skip">
           Langsung ke konten
         </a>

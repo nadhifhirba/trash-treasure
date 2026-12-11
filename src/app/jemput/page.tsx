@@ -21,9 +21,22 @@ const statusLabels = {
   selesai: 'Selesai',
 } as const;
 
+const LEAD_MINUTES = 60;
+
+const minuteOf = (slot: string) => Number(slot.slice(0, 2)) * 60 + Number(slot.slice(3, 5));
+const wibMinute = (date: Date) => {
+  const [hour, minute] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .format(date)
+    .split(':')
+    .map(Number);
+  return hour * 60 + minute;
+};
+const slotPassed = (slot: string, now: Date) => minuteOf(slot) - wibMinute(now) < LEAD_MINUTES;
+
 const dayChips = (from: Date) => {
   const chips: { value: string; weekday: string; day: string; month: string }[] = [];
-  for (let offset = 0; chips.length < 7 && offset < 14; offset += 1) {
+  const skipToday = slots.every((slot) => slotPassed(slot, from));
+  for (let offset = skipToday ? 1 : 0; chips.length < 6 && offset < 14; offset += 1) {
     const date = new Date(from.getTime() + offset * 86400000);
     const value = isoDay(date);
     const parsed = new Date(`${value}T12:00:00Z`);
@@ -37,9 +50,6 @@ const dayChips = (from: Date) => {
   }
   return chips;
 };
-
-const hourOf = (slot: string) => Number(slot.slice(0, 2));
-const wibHour = (date: Date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', hourCycle: 'h23' }).format(date));
 
 export default function JemputPage() {
   const pickups = useTrashTreasureStore((state) => state.pickups);
@@ -58,9 +68,10 @@ export default function JemputPage() {
   const [saved, setSaved] = useState('');
   const [confirming, setConfirming] = useState('');
 
-  const slotOff = (time: string) => day === todayValue && hourOf(time) <= wibHour(now);
+  const slotOff = (time: string) => day === todayValue && slotPassed(time, now);
 
   useEffect(() => {
+    if (day && !days.some((chip) => chip.value === day)) setDay('');
     if (slot && slotOff(slot)) setSlot('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, now]);
@@ -152,8 +163,8 @@ export default function JemputPage() {
 
           <fieldset className="sheet-row">
             <legend className="field-label">Tanggal jemput</legend>
-            <div>
-              <div className="toggles" role="radiogroup" aria-label="Tanggal jemput">
+            <div className="day-field">
+              <div className="toggles toggles-days" role="radiogroup" aria-label="Tanggal jemput">
                 {days.map((chip) => (
                   <label className="toggle toggle-day" key={chip.value}>
                     <input
@@ -174,7 +185,7 @@ export default function JemputPage() {
                 ))}
               </div>
               <p className={touched && !day ? 'note note-bad' : 'note'}>
-                {touched && !day ? 'Pilih tanggal jemput.' : 'Minggu libur. Hari ini hanya untuk jam yang belum lewat.'}
+                {touched && !day ? 'Pilih tanggal jemput.' : 'Enam hari kerja ke depan. Minggu libur.'}
               </p>
             </div>
           </fieldset>
@@ -201,7 +212,7 @@ export default function JemputPage() {
                 ))}
               </div>
               <p className={touched && !slot ? 'note note-bad' : 'note'}>
-                {touched && !slot ? 'Pilih jam jemput.' : 'Jam yang sudah lewat hari ini tidak bisa dipilih.'}
+                {touched && !slot ? 'Pilih jam jemput.' : 'Untuk hari ini, jam yang sudah lewat atau kurang dari satu jam lagi tidak bisa dipilih.'}
               </p>
             </div>
           </fieldset>

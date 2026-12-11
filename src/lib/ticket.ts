@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { getEstimatedPoints, useTrashTreasureStore, type Deposit, type WasteType } from './store';
+import { getEstimatedPoints, useTrashTreasureStore, type WasteType } from './store';
 
 export const POINT_RUPIAH = 10;
 export const REDEEM_MIN = 500;
@@ -29,8 +29,9 @@ export const parseKg = (value: string) => {
 
 export function useTicket(type: WasteType) {
   const addDeposit = useTrashTreasureStore((state) => state.addDeposit);
+  const clearLast = useTrashTreasureStore((state) => state.clearLastTicket);
+  const filled = useTrashTreasureStore((state) => state.deposits.find((deposit) => deposit.id === state.lastTicketId) ?? null);
   const [weight, setWeightRaw] = useState('1');
-  const [filled, setFilled] = useState<Deposit | null>(null);
 
   const { kg, problem } = checkKg(weight);
   const valid = problem === '';
@@ -38,13 +39,13 @@ export function useTicket(type: WasteType) {
 
   const setWeight = (value: string) => {
     setWeightRaw(value);
-    setFilled(null);
+    if (filled) clearLast();
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!valid) return;
-    setFilled(addDeposit({ userId: 'user-001', type, weight_kg: kg, status: 'menunggu' }));
+    addDeposit({ userId: 'user-001', type, weight_kg: kg, status: 'menunggu' });
     setWeightRaw('1');
   };
 
@@ -56,7 +57,9 @@ export function useTicket(type: WasteType) {
     estimate,
     problem,
     filled,
-    clear: () => setFilled(null),
+    clear: () => {
+      if (filled) clearLast();
+    },
     submit,
   };
 }

@@ -9,6 +9,8 @@ export function useNow() {
 
   useEffect(() => {
     setNow(new Date());
+    const timer = window.setInterval(() => setNow(new Date()), 60000);
+    return () => window.clearInterval(timer);
   }, []);
 
   return now;

@@ -6,6 +6,7 @@ import { Disclosure } from '@/components/Disclosure';
 import { F } from '@/components/F';
 import { Nota } from '@/components/Nota';
 import { Saldo } from '@/components/Saldo';
+import { useHydrated } from '@/lib/hydrated';
 import { formatKg, formatNumber, materials } from '@/lib/market';
 import { useNow } from '@/lib/now';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
@@ -45,11 +46,21 @@ export default function JualPage() {
   const material = materials.find((item) => item.type === type) ?? materials[0];
   const now = useNow();
 
+  const hydrated = useHydrated();
+
   useEffect(() => {
+    if (!hydrated) return;
+    const state = useTrashTreasureStore.getState();
+    const last = state.deposits.find((deposit) => deposit.id === state.lastTicketId);
     const requested = new URLSearchParams(window.location.search).get('material');
     const match = materials.find((item) => item.type === requested);
-    if (match) setType(match.type);
-  }, []);
+    if (match) {
+      setType(match.type);
+      if (last && last.type !== match.type) state.clearLastTicket();
+    } else if (last) {
+      setType(last.type);
+    }
+  }, [hydrated]);
 
   return (
     <>
@@ -159,7 +170,7 @@ export default function JualPage() {
               points={ticket.filled ? ticket.filled.points : ticket.estimate}
               stamped={Boolean(ticket.filled)}
               no={ticket.filled ? ticket.filled.no : 'BS-----'}
-              when={formatShortDate(now)}
+              when={formatShortDate(ticket.filled ? new Date(ticket.filled.date) : now)}
             />
           </div>
         </div>

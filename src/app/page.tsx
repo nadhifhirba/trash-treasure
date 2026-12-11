@@ -1,8 +1,7 @@
 'use client';
 
-import { Check } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Disclosure } from '@/components/Disclosure';
+import Link from 'next/link';
+import { useState } from 'react';
 import { F } from '@/components/F';
 import { Saldo } from '@/components/Saldo';
 import { Spark } from '@/components/Spark';
@@ -17,7 +16,7 @@ import {
 } from '@/lib/market';
 import { useNow } from '@/lib/now';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
-import { MAX_KG, POINT_RUPIAH, useTicket } from '@/lib/ticket';
+import { POINT_RUPIAH } from '@/lib/ticket';
 import { formatDateTime, formatDay, formatLongDate, wasteLabels } from '@/lib/utils';
 
 const statusLabels = {
@@ -31,8 +30,6 @@ export default function HargaPage() {
   const saldo = useTrashTreasureStore((state) => state.userPoints);
   const waiting = deposits.filter((deposit) => deposit.status !== 'selesai').reduce((sum, deposit) => sum + deposit.points, 0);
   const [type, setType] = useState<WasteType>('logam');
-  const ticket = useTicket(type);
-  const [fresh, setFresh] = useState(false);
   const now = useNow();
 
   const quote = materials.find((material) => material.type === type) ?? materials[0];
@@ -42,17 +39,10 @@ export default function HargaPage() {
   const book = [...deposits]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 6);
-
-  useEffect(() => {
-    if (!ticket.filled) return;
-    setFresh(true);
-    const timer = window.setTimeout(() => setFresh(false), 2400);
-    return () => window.clearTimeout(timer);
-  }, [ticket.filled]);
+  const latest = book[0];
 
   const pick = (kind: WasteType) => {
     setType(kind);
-    ticket.clear();
     if (window.innerWidth <= 820) {
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       document.getElementById('quote-heading')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
@@ -99,59 +89,38 @@ export default function HargaPage() {
           </div>
         </div>
 
-        <form className="ticket" onSubmit={ticket.submit} noValidate aria-labelledby="ticket-heading">
-          <h2 id="ticket-heading" className="ticket-head">
-            Tiket jual {quote.name.toLowerCase()}
+        <aside className="ticket" aria-labelledby="latest-heading">
+          <h2 id="latest-heading" className="ticket-head">
+            Setoran terakhir
           </h2>
-          <label htmlFor="kg" className="field-label">
-            Berat, dalam kg
-          </label>
-          <input
-            id="kg"
-            className="field fig"
-            inputMode="decimal"
-            autoComplete="off"
-            value={ticket.weight}
-            onChange={(event) => ticket.setWeight(event.target.value)}
-            aria-invalid={ticket.problem ? true : undefined}
-            aria-describedby="kg-note"
-          />
-          <p id="kg-note" className={ticket.problem ? 'note note-bad' : 'note'} role={ticket.problem ? 'alert' : undefined}>
-            {ticket.problem || (
-              <>
-                Maksimal <F>{MAX_KG}</F> kg sekali antar. Pakai koma: <F>2,5</F>.
-              </>
-            )}
-          </p>
-          <p className="ticket-total">
-            <span>Poin setelah ditimbang</span>
-            <span className="fig">+{formatNumber(ticket.estimate)}</span>
-          </p>
-          <button type="submit" className="go" disabled={!ticket.valid}>
-            {ticket.valid ? `Buat tiket jual ${formatKg(ticket.kg)} ${quote.name.toLowerCase()}` : 'Isi berat yang benar dulu'}
-          </button>
-          <p className="made" role="status">
-            {ticket.filled ? (
-              <>
-                <Check size={20} aria-hidden="true" />
-                <span>
-                  Tiket <F>{ticket.filled.no}</F> tercatat: <F>+{formatNumber(ticket.filled.points)}</F>&nbsp;poin menunggu timbang di TPS. Saldo tetap{' '}
-                  <F>{formatNumber(saldo)}</F>&nbsp;poin sampai ditimbang.
-                </span>
-              </>
-            ) : null}
-          </p>
-          <Disclosure title="Belum terkirim ke petugas.">
-            Tiket hanya tersimpan di HP ini. Bawa sampah ke TPS; berat di tiket dicocokkan dengan timbangan, poin masuk saldo setelah ditimbang.
-          </Disclosure>
+          {latest ? (
+            <>
+              <p className="latest-line">
+                <F>{latest.no}</F>
+                <F>{formatDateTime(latest.date)}</F>
+              </p>
+              <p className="latest-what">
+                <F>{formatKg(latest.weight_kg)}</F> {wasteLabels[latest.type].toLowerCase()}
+              </p>
+              <p className="ticket-total">
+                <span className={`state state-${latest.status}`}>{statusLabels[latest.status]}</span>
+                <span className="fig">+{formatNumber(latest.points)}</span>
+              </p>
+            </>
+          ) : (
+            <p className="note">Belum ada setoran dari HP ini.</p>
+          )}
+          <Link className="go" href={`/setor?material=${quote.type}`}>
+            Buat tiket jual {quote.name.toLowerCase()}
+          </Link>
           <Saldo saldo={saldo} waiting={waiting} />
-        </form>
+        </aside>
       </section>
 
       <section className="grid rows-block" aria-labelledby="board-heading">
         <div className="rail">
           <h2 id="board-heading">Papan harga</h2>
-          <p>Poin per kg. Pilih baris untuk memuat tiket&nbsp;jual.</p>
+          <p>Poin per kg. Pilih baris untuk melihat harga dan&nbsp;grafiknya.</p>
         </div>
         <div className="rows chalk" role="group" aria-labelledby="board-heading">
           <div className="row row-head board-row" aria-hidden="true">
@@ -199,11 +168,8 @@ export default function HargaPage() {
           <p className="rows empty">Belum ada tiket. Tiket jual pertama Anda muncul di sini.</p>
         ) : (
           <ol className="rows">
-            {book.map((deposit, index) => (
-              <li
-                key={deposit.id}
-                className={`row book-row${fresh && index === 0 && ticket.filled?.id === deposit.id ? ' is-new' : ''}`}
-              >
+            {book.map((deposit) => (
+              <li key={deposit.id} className="row book-row">
                 <span className="when fig">{formatDateTime(deposit.date)}</span>
                 <span className="row-name">{wasteLabels[deposit.type]}</span>
                 <span className="r fig kg">{formatKg(deposit.weight_kg)}</span>
