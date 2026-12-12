@@ -64,9 +64,16 @@ export default function HargaPage() {
         </p>
 
         <div className="quote-board">
-          <h2 id="quote-heading" className="quote-name">
-            {quote.name}
-          </h2>
+          <div className="quote-top">
+            <h2 id="quote-heading" className="quote-name">
+              {quote.name}
+            </h2>
+            <p className="sack-tag" aria-label={`Label karung ${quote.name}: ${quote.accepts}`}>
+              <span className="sack-hole" aria-hidden="true" />
+              <b>Karung {quote.name.toLowerCase()}</b>
+              <span>{quote.accepts}</span>
+            </p>
+          </div>
           <p className="quote-price" key={quote.type}>
             <span className="fig">{quote.rate}</span>
             <span className="quote-unit">poin per&nbsp;kg</span>
@@ -88,6 +95,9 @@ export default function HargaPage() {
               </span>
             </p>
           </div>
+          <Link className="quote-go" href={`/setor?material=${quote.type}`}>
+            Jual {quote.name.toLowerCase()} di TPS dengan harga ini
+          </Link>
         </div>
 
         <aside className="ticket" aria-labelledby="latest-heading">
@@ -96,24 +106,40 @@ export default function HargaPage() {
           </h2>
           {latest ? (
             <>
-              <p className="latest-line">
-                <F>{latest.no}</F>
-                <F>{formatDateTime(latest.date)}</F>
-              </p>
-              <p className="latest-what">
-                <F>{formatKg(latest.weight_kg)}</F> {wasteLabels[latest.type].toLowerCase()}
-              </p>
-              <p className="ticket-total">
-                <span className={`state state-${latest.status}`}>{statusLabels[latest.status]}</span>
-                <span className="fig">+{formatNumber(latest.points)}</span>
-              </p>
+              <div className="nota nota-mini" role="group" aria-label="Slip timbang setoran terakhir">
+                <p className="nota-head">
+                  <span>SLIP TIMBANG</span>
+                  <span>{latest.no}</span>
+                </p>
+                <p className="nota-line">
+                  <span>Tgl</span>
+                  <span>{formatDateTime(latest.date)}</span>
+                </p>
+                <p className="nota-line">
+                  <span>Jenis</span>
+                  <span>{wasteLabels[latest.type].toUpperCase()}</span>
+                </p>
+                <p className="nota-line">
+                  <span>Berat</span>
+                  <span>{formatKg(latest.weight_kg)}</span>
+                </p>
+                <p className="nota-total">
+                  <span>{statusLabels[latest.status].toUpperCase()}</span>
+                  <span>+{formatNumber(latest.points)}&nbsp;poin</span>
+                </p>
+              </div>
+              <Link className="go" href={`/setor?material=${latest.type}`}>
+                Setor {wasteLabels[latest.type].toLowerCase()} lagi
+              </Link>
             </>
           ) : (
-            <p className="note">Belum ada setoran dari HP ini.</p>
+            <>
+              <p className="note">Belum ada setoran dari HP ini.</p>
+              <Link className="go" href="/setor">
+                Buat tiket jual pertama
+              </Link>
+            </>
           )}
-          <Link className="go" href={`/setor?material=${quote.type}`}>
-            Buat tiket jual {quote.name.toLowerCase()}
-          </Link>
           <Saldo saldo={saldo} waiting={waiting} />
         </aside>
       </section>
@@ -147,7 +173,7 @@ export default function HargaPage() {
                 <span className={`r fig chg ${rowTone}`} aria-label={changeAria(material.change)}>
                   {changeGlyph(material.change)}&nbsp;{changeText(material.change)}
                 </span>
-                <span className="r fig ago">
+                <span className="r fig ago" data-since={formatDay(weekStart)}>
                   {material.week[0]}
                 </span>
                 <span className="r held">

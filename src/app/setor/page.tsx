@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Disclosure } from '@/components/Disclosure';
@@ -101,13 +102,14 @@ export default function JualPage() {
 
         <div className="order-main">
           <div className="order-left">
-            <p className="order-total" aria-live="polite">
+            <p className={ticket.valid ? 'order-total' : 'order-total is-held'} aria-live="polite">
               <span className="fig">+{formatNumber(ticket.estimate)}</span>
               <span className="quote-unit">poin</span>
             </p>
             <p className="quote-meta">
-              <F>{ticket.valid ? formatKg(ticket.kg) : '0\u00a0kg'}</F> {material.name.toLowerCase()} ×{' '}
+              <F>{formatKg(ticket.shownKg)}</F> {material.name.toLowerCase()} ×{' '}
               <F>{material.rate}</F>&nbsp;poin/kg, setara <F>Rp&nbsp;{formatNumber(ticket.estimate * POINT_RUPIAH)}</F>.
+              {ticket.valid ? null : <span className="held-note"> Angka terakhir yang benar, sampai berat diperbaiki.</span>}
             </p>
 
             <div className="weigh">
@@ -138,14 +140,23 @@ export default function JualPage() {
                   type="button"
                   className="nudge"
                   aria-label="Tambah 0,5 kg"
-                  disabled={ticket.valid && ticket.kg + 0.5 > MAX_KG}
+                  disabled={parseKg(ticket.weight) + 0.5 > MAX_KG}
                   onClick={() => ticket.setWeight(step(ticket.weight, 0.5))}
                 >
                   +
                 </button>
               </div>
               <p id="weight-note" className={ticket.problem ? 'note note-bad' : 'note'} role={ticket.problem ? 'alert' : undefined}>
-                {ticket.problem || (
+                {ticket.problem ? (
+                  ticket.problem.endsWith('pakai tiket jemput.') ? (
+                    <>
+                      {ticket.problem.slice(0, -'tiket jemput.'.length)}
+                      <Link href="/jemput">tiket jemput</Link>.
+                    </>
+                  ) : (
+                    ticket.problem
+                  )
+                ) : (
                   <>
                     Maksimal <F>{MAX_KG}</F> kg sekali antar. Pakai koma: <F>2,5</F>.
                   </>
@@ -186,7 +197,7 @@ export default function JualPage() {
           <div className="order-right">
             <Nota
               name={material.name}
-              kg={ticket.filled ? ticket.filled.weight_kg : ticket.valid ? ticket.kg : 0}
+              kg={ticket.filled ? ticket.filled.weight_kg : ticket.shownKg}
               rate={material.rate}
               points={ticket.filled ? ticket.filled.points : ticket.estimate}
               stamped={Boolean(ticket.filled)}

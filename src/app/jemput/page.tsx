@@ -2,7 +2,7 @@
 
 import { Check } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { Disclosure } from '@/components/Disclosure';
 import { F } from '@/components/F';
 import { formatKg, formatNumber, materials } from '@/lib/market';
@@ -184,6 +184,7 @@ export default function JemputPage() {
       return doneA ? -gap : gap;
     });
   const upcoming = ordered.filter((item) => item.status !== 'selesai').length;
+  const done = ordered.length - upcoming;
 
   return (
     <>
@@ -448,17 +449,39 @@ export default function JemputPage() {
         <div className="rail">
           <h2 id="schedule-heading">Tiket jemput</h2>
           <p>
-            <F>{upcoming}</F> akan datang, yang terdekat di atas. Status ikut jam WIB.
+            {upcoming > 0 ? (
+              <>
+                <F>{upcoming}</F> akan datang, yang terdekat di atas.
+                {done > 0 ? (
+                  <>
+                    {' '}
+                    <F>{done}</F> selesai di bawahnya.
+                  </>
+                ) : null}
+              </>
+            ) : done > 0 ? (
+              <>
+                Belum ada jadwal berikutnya. <F>{done}</F> tiket sudah selesai.
+              </>
+            ) : null}{' '}
+            Status ikut jam WIB.
           </p>
         </div>
         {ordered.length === 0 ? (
           <p className="rows empty">Belum ada tiket jemput. Tiket pertama Anda muncul di sini.</p>
         ) : (
           <ol className="rows">
-            {ordered.map(({ pickup, status }) => {
+            {ordered.map(({ pickup, status }, index) => {
+              const firstDone = status === 'selesai' && (index === 0 || ordered[index - 1].status !== 'selesai');
               const kgTotal = pickup.kg ? Object.values(pickup.kg).reduce((sum, value) => sum + (value ?? 0), 0) : 0;
               return (
-                <li className={status === 'selesai' ? 'row pickup-row is-past' : 'row pickup-row'} key={pickup.id}>
+                <Fragment key={pickup.id}>
+                {firstDone ? (
+                  <li className="row rows-label">
+                    Selesai
+                  </li>
+                ) : null}
+                <li className={status === 'selesai' ? 'row pickup-row is-past' : 'row pickup-row'}>
                   <span className="when fig">{formatDateTime(pickup.date)}</span>
                   <span className="pickup-where">
                     {pickup.address}
@@ -498,6 +521,7 @@ export default function JemputPage() {
                     ) : null}
                   </span>
                 </li>
+                </Fragment>
               );
             })}
           </ol>

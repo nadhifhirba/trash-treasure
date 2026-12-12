@@ -1737,8 +1737,9 @@ button.row:active {
   }
 
   .board-row .ago::before {
-    content: 'Sejak 4 Des ';
+    content: 'Sejak ' attr(data-since) ': ';
     font-family: var(--text);
+    word-spacing: normal;
     color: var(--mute);
   }
 
@@ -1879,4 +1880,96 @@ button.row:active {
   button.row {
     transition: none;
   }
+}
+
+.fig {
+  word-spacing: -0.3em;
+}
+
+.quote-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.sack-tag {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  max-width: 300px;
+  margin: 0;
+  padding: 10px 16px 12px 40px;
+  background: #cdb486;
+  color: var(--paper-ink);
+  font-size: 14px;
+  line-height: 1.35;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+  transform: rotate(-2deg);
+}
+
+.sack-tag b {
+  font-family: var(--figs);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sack-hole {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--field);
+  box-shadow: 0 0 0 2px #a88f5f;
+}
+
+.quote-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 16px;
+  color: var(--go-hi);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.quote-go::after {
+  content: ' →';
+  white-space: pre;
+}
+
+.nota-mini {
+  max-width: none;
+  font-size: 14px;
+}
+
+.order-total.is-held {
+  opacity: 0.45;
+}
+
+.held-note {
+  color: var(--mute);
+  font-size: 16px;
+}
+
+.note-bad a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rows-label {
+  padding-top: 20px;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

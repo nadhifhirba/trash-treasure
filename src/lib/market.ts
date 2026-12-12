@@ -7,6 +7,15 @@ type Material = {
   rate: number;
   change: number;
   week: number[];
+  accepts: string;
+};
+
+const accepts: Record<WasteType, string> = {
+  plastik: 'Botol PET, gelas plastik, kresek bersih',
+  kertas: 'Kardus, koran, kertas HVS',
+  logam: 'Kaleng, besi, tembaga, aluminium',
+  kaca: 'Botol kaca, toples, beling utuh',
+  elektronik: 'HP rusak, kabel, charger, baterai',
 };
 
 const weeks: Record<WasteType, number[]> = {
@@ -24,6 +33,7 @@ export const materials: Material[] = (Object.keys(weeks) as WasteType[]).map((ty
     name: wasteLabels[type],
     rate: pointRates[type],
     week,
+    accepts: accepts[type],
     change: week[week.length - 1] - week[week.length - 2],
   };
 });

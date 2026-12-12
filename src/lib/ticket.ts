@@ -31,12 +31,20 @@ export function useTicket(type: WasteType) {
   const addDeposit = useTrashTreasureStore((state) => state.addDeposit);
   const clearLast = useTrashTreasureStore((state) => state.clearLastTicket);
   const filled = useTrashTreasureStore((state) => state.deposits.find((deposit) => deposit.id === state.lastTicketId) ?? null);
-  const [weight, setWeightRaw] = useState('1');
+  const [weight, setWeightText] = useState('1');
+  const [lastKg, setLastKg] = useState(1);
   const [madeAt, setMadeAt] = useState(0);
 
   const { kg, problem } = checkKg(weight);
   const valid = problem === '';
-  const estimate = valid ? getEstimatedPoints(type, kg) : 0;
+  const shownKg = valid ? kg : lastKg;
+  const estimate = getEstimatedPoints(type, shownKg);
+
+  const setWeightRaw = (value: string) => {
+    setWeightText(value);
+    const next = checkKg(value);
+    if (next.problem === '') setLastKg(next.kg);
+  };
 
   const setWeight = (value: string) => {
     setWeightRaw(value);
@@ -56,6 +64,7 @@ export function useTicket(type: WasteType) {
     setWeightRaw,
     madeAt,
     kg,
+    shownKg,
     valid,
     estimate,
     problem,
