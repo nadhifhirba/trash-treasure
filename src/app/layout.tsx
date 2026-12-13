@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from 'react';
 import { IBM_Plex_Mono, Manrope } from 'next/font/google';
 import { Hydrate } from '@/components/Hydrate';
@@ -21,6 +22,8 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'Bursa' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
   title: {
     default: 'Bursa Sampah · Harga sampah rumah tangga, tiap hari',
     template: '%s · Bursa Sampah',
@@ -30,6 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
   themeColor: '#000000',
@@ -39,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" className={`${manrope.variable} ${plexMono.variable}`}>
       <body>
+        <SwRegister />
         <Hydrate />
         <a href="#main" className="skip">
           Langsung ke konten
