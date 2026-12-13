@@ -58,9 +58,15 @@ export default function HargaPage() {
         </h1>
         <p className="session">
           {formatLongDate(now)}
-          <span className="sesi">
-            Sesi <F>08.00</F> sampai <F>16.00</F>&nbsp;WIB
-          </span>
+          {new Date(now.getTime() + 7 * 3600000).getUTCDay() === 0 ? (
+            <span className="sesi">
+              Tutup hari ini, buka Senin <F>08.00</F>&nbsp;WIB
+            </span>
+          ) : (
+            <span className="sesi">
+              Sesi <F>08.00</F> sampai <F>16.00</F>&nbsp;WIB
+            </span>
+          )}
         </p>
 
         <div className="quote-board">

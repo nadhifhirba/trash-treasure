@@ -24,7 +24,10 @@ export type Pickup = {
   kg?: Partial<Record<WasteType, number>>;
   notes?: string;
   status: PickupStatus;
+  points?: number;
 };
+
+export const PICKUP_DONE_AFTER = 90 * 60000;
 
 export const pointRates: Record<WasteType, number> = {
   plastik: 50,
@@ -82,6 +85,7 @@ type Store = {
   addDeposit: (input: { userId: string; type: WasteType; weight_kg: number; status?: DepositStatus }) => Deposit;
   addPickup: (input: { address: string; date: string; items: WasteType[]; kg: Partial<Record<WasteType, number>>; notes?: string }) => Pickup;
   cancelPickup: (id: string) => void;
+  settlePickups: (now: Date) => void;
 };
 
 export const useTrashTreasureStore = create<Store>()(
@@ -131,6 +135,19 @@ export const useTrashTreasureStore = create<Store>()(
         return newPickup;
       },
       cancelPickup: (id) => set((state) => ({ pickups: state.pickups.filter((pickup) => pickup.id !== id) })),
+      settlePickups: (now) =>
+        set((state) => {
+          let credited = 0;
+          const pickups = state.pickups.map((pickup) => {
+            if (pickup.status === 'selesai' || now.getTime() <= new Date(pickup.date).getTime() + PICKUP_DONE_AFTER) return pickup;
+            const points = pickup.items.reduce((sum, type) => sum + Math.round((pickup.kg?.[type] ?? 0) * pointRates[type]), 0);
+            credited += points;
+            return { ...pickup, status: 'selesai' as const, points };
+          });
+          return credited || pickups.some((pickup, index) => pickup !== state.pickups[index])
+            ? { pickups, userPoints: state.userPoints + credited }
+            : state;
+        }),
     }),
     {
       name: 'bursa-sampah',

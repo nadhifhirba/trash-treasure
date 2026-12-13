@@ -7,7 +7,7 @@ import { Disclosure } from '@/components/Disclosure';
 import { F } from '@/components/F';
 import { formatKg, formatNumber, materials } from '@/lib/market';
 import { useNow } from '@/lib/now';
-import { type Pickup, type PickupStatus, type WasteType, useTrashTreasureStore } from '@/lib/store';
+import { PICKUP_DONE_AFTER, type Pickup, type PickupStatus, type WasteType, useTrashTreasureStore } from '@/lib/store';
 import { MIN_PICKUP_KG, POINT_RUPIAH } from '@/lib/ticket';
 import { formatDateTime, isoDay, wasteLabels } from '@/lib/utils';
 
@@ -24,7 +24,6 @@ const statusLabels = {
 
 const LEAD_MINUTES = 60;
 const ROAD_BEFORE = 30 * 60000;
-const ROAD_AFTER = 90 * 60000;
 const MAX_PICK_KG = 500;
 
 const statusAt = (pickup: Pickup, now: Date): PickupStatus => {
@@ -32,7 +31,7 @@ const statusAt = (pickup: Pickup, now: Date): PickupStatus => {
   const at = new Date(pickup.date).getTime();
   const t = now.getTime();
   if (t < at - ROAD_BEFORE) return 'dijadwalkan';
-  if (t <= at + ROAD_AFTER) return 'diproses';
+  if (t <= at + PICKUP_DONE_AFTER) return 'diproses';
   return 'selesai';
 };
 
@@ -43,7 +42,8 @@ const statusNote = (status: PickupStatus, pickup: Pickup, now: Date) => {
     return hours < 24 ? `${Math.max(1, hours)} jam lagi` : `${Math.round(hours / 24)} hari lagi`;
   }
   if (status === 'diproses') return 'Siapkan karung di depan rumah';
-  return 'Poin masuk saldo setelah ditimbang';
+  if (pickup.points) return `+${formatNumber(pickup.points)} poin masuk saldo`;
+  return 'Ditimbang petugas, poin dihitung di TPS';
 };
 
 type Field = 'address' | 'day' | 'slot' | 'items' | 'kg';
