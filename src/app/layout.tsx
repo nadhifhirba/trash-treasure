@@ -22,7 +22,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  appleWebApp: { capable: true, title: 'Bursa' },
+  appleWebApp: { capable: true, title: 'Bursa', statusBarStyle: 'black' },
   icons: { apple: '/icons/apple-touch-icon.png' },
   title: {
     default: 'Bursa Sampah · Harga sampah rumah tangga, tiap hari',
