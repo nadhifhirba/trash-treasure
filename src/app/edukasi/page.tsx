@@ -20,7 +20,7 @@ const accepted: Record<string, { ok: string; no: string }> = {
 const notes = [
   {
     title: 'Memilah dari dapur',
-    text: 'Taruh dua wadah di dapur: basah dan kering. Yang kering dipilah lagi seminggu sekali sebelum setor.',
+    text: 'Taruh dua wadah di dapur: basah dan kering. Yang kering dipilah lagi seminggu sekali sebelum dijual.',
   },
   {
     title: 'Kenapa harga bergerak',

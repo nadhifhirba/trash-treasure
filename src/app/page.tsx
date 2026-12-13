@@ -53,7 +53,7 @@ export default function HargaPage() {
   return (
     <>
       <section className="grid quote" aria-labelledby="page-title">
-        <h1 id="page-title" className="statement">
+        <h1 id="page-title" className="page-title statement">
           Harga sampah Bandung, hari ini
         </h1>
         <p className="session">
@@ -102,11 +102,11 @@ export default function HargaPage() {
 
         <aside className="ticket" aria-labelledby="latest-heading">
           <h2 id="latest-heading" className="ticket-head">
-            Setoran terakhir
+            Tiket jual terakhir
           </h2>
           {latest ? (
             <>
-              <div className="nota nota-mini" role="group" aria-label="Slip timbang setoran terakhir">
+              <div className="nota nota-mini" role="group" aria-label="Slip timbang tiket jual terakhir">
                 <p className="nota-head">
                   <span>SLIP TIMBANG</span>
                   <span>{latest.no}</span>
@@ -129,12 +129,12 @@ export default function HargaPage() {
                 </p>
               </div>
               <Link className="go" href={`/setor?material=${latest.type}`}>
-                Setor {wasteLabels[latest.type].toLowerCase()} lagi
+                Jual {wasteLabels[latest.type].toLowerCase()} lagi
               </Link>
             </>
           ) : (
             <>
-              <p className="note">Belum ada setoran dari HP ini.</p>
+              <p className="note">Belum ada tiket jual dari HP ini.</p>
               <Link className="go" href="/setor">
                 Buat tiket jual pertama
               </Link>
@@ -186,7 +186,7 @@ export default function HargaPage() {
         </div>
       </section>
 
-      <section className="grid rows-block" aria-labelledby="book-heading">
+      <section className="grid rows-block" id="buku-tiket" aria-labelledby="book-heading">
         <div className="rail">
           <h2 id="book-heading">Buku tiket</h2>
           <p>Tiket jual dari HP ini. Poin masuk saldo setelah&nbsp;ditimbang.</p>

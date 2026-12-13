@@ -192,12 +192,10 @@ a.key[aria-current='page'] {
 
 .statement {
   grid-column: 1 / 5;
+}
+
+.page-title.statement {
   margin: 0;
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 
 .sesi {
@@ -439,6 +437,26 @@ a.key[aria-current='page'] {
   flex: none;
   margin-top: 2px;
   color: var(--go);
+}
+
+.made-body {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.made-body p {
+  margin: 0;
+}
+
+.made-note {
+  color: var(--ink-soft);
+}
+
+.made-body .inline-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }
 
 .go {
@@ -1393,7 +1411,6 @@ button.row:active {
 .archive-title {
   grid-column: 1 / 7;
   margin: 0;
-  font-size: clamp(48px, 7.5vw, 112px);
 }
 
 .archive-row {
@@ -1627,10 +1644,6 @@ button.row:active {
     margin-top: 8px;
   }
 
-  .statement {
-    font-size: 24px;
-  }
-
   .quote,
   .order,
   .archive-head {
@@ -1857,6 +1870,23 @@ button.row:active {
   .sheet-send > .field-label,
   .sheet-send + .sheet-row > .field-label {
     display: none;
+  }
+
+  .facts {
+    margin-top: 16px;
+    border-top-width: 1px;
+  }
+
+  .facts li {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 16px;
+  }
+
+  .facts li span:first-child {
+    font-size: 15px;
   }
 }
 

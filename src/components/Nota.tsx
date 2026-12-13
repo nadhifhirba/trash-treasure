@@ -42,7 +42,7 @@ export function Nota({ name, kg, rate, points, stamped, no, when }: NotaProps) {
         <span>{formatNumber(points)}&nbsp;poin</span>
       </p>
       <p className={stamped ? 'nota-stamp is-on' : 'nota-stamp'}>
-        {stamped ? 'MENUNGGU TIMBANG' : 'BELUM DIBUAT'}
+        {stamped ? 'BELUM DITIMBANG' : 'BELUM DIBUAT'}
       </p>
     </div>
   );

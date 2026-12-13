@@ -45,7 +45,7 @@ export function Saldo({ saldo, waiting }: { saldo: number; waiting: number }) {
         {waiting > 0 ? (
           <>
             {' '}
-            Di luar saldo: <F>{formatNumber(waiting)}</F>&nbsp;poin menunggu timbang.
+            Di luar saldo: <F>{formatNumber(waiting)}</F>&nbsp;poin belum ditimbang.
           </>
         ) : null}
       </p>

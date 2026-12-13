@@ -295,9 +295,7 @@ export default function JemputPage() {
                   </label>
                 ))}
               </div>
-              <p className={touched.slot && !slot ? 'note note-bad' : 'note'}>
-                {touched.slot && !slot ? 'Pilih jam jemput.' : 'Untuk hari ini, jam yang sudah lewat atau kurang dari satu jam lagi tidak bisa dipilih.'}
-              </p>
+              {touched.slot && !slot ? <p className="note note-bad">Pilih jam jemput.</p> : null}
             </div>
           </fieldset>
 
@@ -447,7 +445,7 @@ export default function JemputPage() {
 
       <section className="grid rows-block" aria-labelledby="schedule-heading">
         <div className="rail">
-          <h2 id="schedule-heading">Tiket jemput</h2>
+          <h2 id="schedule-heading">Riwayat jemput</h2>
           <p>
             {upcoming > 0 ? (
               <>

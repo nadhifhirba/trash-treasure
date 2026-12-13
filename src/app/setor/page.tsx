@@ -28,7 +28,7 @@ const prep = [
     text: 'Berat yang Anda isi di tiket dicocokkan dengan timbangan TPS. Selisih di bawah 0,2\u00a0kg dibulatkan ke angka TPS.',
   },
   {
-    title: 'Tempat setor',
+    title: 'Alamat TPS',
     text: 'TPS Bank Sampah Bursa Sampah, Jl. Hijau Lestari No. 21, Bandung. Senin sampai Sabtu, 08.00 sampai 16.00\u00a0WIB.',
   },
 ];
@@ -177,20 +177,30 @@ export default function JualPage() {
               </p>
             ) : null}
 
-            <p className={ticket.filled ? 'made' : 'made made-off'} role="status" id="sell-made">
+            <div className={ticket.filled ? 'made' : 'made made-off'} role="status" id="sell-made">
               {ticket.filled ? (
                 <>
                   <Check size={20} aria-hidden="true" />
-                  <span>
-                    Tiket <F>{ticket.filled.no}</F> tercatat. <F>+{formatNumber(ticket.filled.points)}</F>&nbsp;poin masuk saldo setelah ditimbang di TPS. Saldo tetap{' '}
-                    <F>{formatNumber(saldo)}</F>&nbsp;poin sampai saat itu.
-                  </span>
+                  <div className="made-body">
+                    <p>
+                      Tiket <F>{ticket.filled.no}</F> tercatat. <F>+{formatNumber(ticket.filled.points)}</F>&nbsp;poin masuk saldo setelah ditimbang di TPS. Saldo tetap{' '}
+                      <F>{formatNumber(saldo)}</F>&nbsp;poin sampai saat itu.
+                    </p>
+                    <p className="made-note">
+                      Belum terkirim ke petugas. Tiket hanya tersimpan di HP ini, jadi bawa sampahnya ke TPS untuk ditimbang.
+                    </p>
+                    <Link className="inline-link" href="/#buku-tiket">
+                      Lihat di buku tiket
+                    </Link>
+                  </div>
                 </>
               ) : null}
-            </p>
-            <Disclosure title="Belum terkirim ke petugas.">
-              Tiket hanya tersimpan di HP ini. Bawa sampah ke TPS; berat di tiket dicocokkan dengan timbangan, poin masuk saldo setelah ditimbang.
-            </Disclosure>
+            </div>
+            {ticket.filled ? null : (
+              <Disclosure title="Belum terkirim ke petugas.">
+                Tiket hanya tersimpan di HP ini. Bawa sampah ke TPS; berat di tiket dicocokkan dengan timbangan, poin masuk saldo setelah ditimbang.
+              </Disclosure>
+            )}
             <Saldo saldo={saldo} waiting={waiting} />
           </div>
 
