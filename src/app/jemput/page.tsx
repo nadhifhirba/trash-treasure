@@ -146,6 +146,7 @@ export default function JemputPage() {
     kgProblem ? (badKg ? 'berat tiap jenis' : `berat minimal ${MIN_PICKUP_KG} kg`) : '',
   ].filter(Boolean);
   const ready = missing.length === 0;
+  const started = Object.keys(touched).length > 0 || Boolean(address || day || slot || notes || selected.length);
   const scale = Math.max(MIN_PICKUP_KG * 1.5, totalKg);
 
   const toggle = (type: WasteType) => {
@@ -157,7 +158,11 @@ export default function JemputPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setTouched({ address: true, day: true, slot: true, items: true, kg: true });
-    if (!ready) return;
+    if (!ready) {
+      const first = addressProblem ? '#address' : !day ? 'input[name="day"]' : !slot ? 'input[name="slot"]:not(:disabled)' : null;
+      if (first) document.querySelector<HTMLElement>(first)?.focus();
+      return;
+    }
     const kg = Object.fromEntries(sack.map((item) => [item.type, item.kg]));
     const made = addPickup({ address: address.trim(), date: new Date(`${day}T${slot.replace('.', ':')}:00+07:00`).toISOString(), items: selected, kg, notes: notes.trim() });
     setSaved(`Tiket jemput tercatat untuk ${formatDateTime(made.date)}, ${formatKg(totalKg)}, sekitar ${formatNumber(totalPoints)} poin.`);
@@ -418,11 +423,15 @@ export default function JemputPage() {
           <div className={ready ? 'sheet-row sheet-send is-ready' : 'sheet-row sheet-send'}>
             <span className="field-label" aria-hidden="true" />
             <div className="send-bar">
-              <button type="submit" className="go" disabled={!ready} aria-describedby="send-reason">
+              <button type="submit" className="go" aria-disabled={!ready} aria-describedby="send-reason">
                 Buat tiket jemput
               </button>
-              <p id="send-reason" className={ready ? 'note' : 'note note-reason'} role="status">
-                {ready ? 'Semua terisi. Tiket jemput siap dibuat.' : `Belum bisa dibuat. Lengkapi dulu: ${missing.join(', ')}.`}
+              <p id="send-reason" className={ready || !started ? 'note' : 'note note-reason'} role="status">
+                {ready
+                  ? 'Semua terisi. Tiket jemput siap dibuat.'
+                  : started
+                    ? `Belum bisa dibuat. Lengkapi dulu: ${missing.join(', ')}.`
+                    : 'Isi alamat, tanggal, jam, dan jenis sampah di atas.'}
               </p>
             </div>
           </div>

@@ -15,3 +15,5 @@ export function useNow() {
 
   return now;
 }
+
+export const tpsClosed = (now: Date) => new Date(now.getTime() + 7 * 3600000).getUTCDay() === 0;

@@ -15,13 +15,18 @@ export function Saldo({ saldo, waiting }: { saldo: number; waiting: number }) {
               <F>{formatNumber(left)}</F>&nbsp;poin lagi
             </>
           ) : (
-            'Bisa ditukar tunai'
+            <>
+              Batas tukar <F>{REDEEM_MIN}</F>&nbsp;poin, sudah lewat
+            </>
           )}
         </span>
-        <span className="saldo-goal">
-          <F>{formatNumber(saldo)}</F> dari <F>{REDEEM_MIN}</F>
-        </span>
+        {left > 0 ? (
+          <span className="saldo-goal">
+            <F>{formatNumber(saldo)}</F> dari <F>{REDEEM_MIN}</F>
+          </span>
+        ) : null}
       </p>
+      {left > 0 ? (
       <div
         className="meter"
         role="meter"
@@ -32,6 +37,7 @@ export function Saldo({ saldo, waiting }: { saldo: number; waiting: number }) {
       >
         <span style={{ width: `${share}%` }} />
       </div>
+      ) : null}
       <p className="note">
         {left > 0 ? (
           <>

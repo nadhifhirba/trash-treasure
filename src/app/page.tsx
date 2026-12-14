@@ -14,7 +14,8 @@ import {
   materials,
   toneOf,
 } from '@/lib/market';
-import { useNow } from '@/lib/now';
+import { Mark, Wordmark } from '@/components/logo';
+import { tpsClosed, useNow } from '@/lib/now';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
 import { POINT_RUPIAH } from '@/lib/ticket';
 import { formatDateTime, formatDay, formatLongDate, wasteLabels } from '@/lib/utils';
@@ -41,6 +42,7 @@ export default function HargaPage() {
     .slice(0, 6);
   const latest = book[0];
   const weekStart = new Date(now.getTime() - 6 * 86400000);
+  const closed = tpsClosed(now);
 
   const pick = (kind: WasteType) => {
     setType(kind);
@@ -56,18 +58,32 @@ export default function HargaPage() {
         <h1 id="page-title" className="page-title statement">
           Harga sampah Bandung, hari ini
         </h1>
-        <p className="session">
-          {formatLongDate(now)}
-          {new Date(now.getTime() + 7 * 3600000).getUTCDay() === 0 ? (
-            <span className="sesi">
-              Tutup hari ini, buka Senin <F>08.00</F>&nbsp;WIB
-            </span>
-          ) : (
-            <span className="sesi">
-              Sesi <F>08.00</F> sampai <F>16.00</F>&nbsp;WIB
-            </span>
-          )}
-        </p>
+        <div className="session">
+          <p className="session-day">
+            {formatLongDate(now)}
+            {closed ? (
+              <span className="sesi">
+                Tutup hari ini, buka Senin <F>08.00</F>&nbsp;WIB
+              </span>
+            ) : (
+              <span className="sesi">
+                Sesi <F>08.00</F> sampai <F>16.00</F>&nbsp;WIB
+              </span>
+            )}
+          </p>
+          <figure className="quote-art">
+            <img
+              src="/hero-1600.webp"
+              srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
+              sizes="(min-width: 821px) 50vw, 150vw"
+              width={1600}
+              height={900}
+              loading="eager"
+              decoding="async"
+              alt="Tiga peti kayu berisi botol kaca, kaleng, dan tumpukan kertas, dengan kantong kertas di sampingnya."
+            />
+          </figure>
+        </div>
 
         <div className="quote-board">
           <div className="quote-top">
@@ -101,9 +117,16 @@ export default function HargaPage() {
               </span>
             </p>
           </div>
-          <Link className="quote-go" href={`/setor?material=${quote.type}`}>
-            Jual {quote.name.toLowerCase()} di TPS dengan harga ini
-          </Link>
+          <p className="quote-act">
+            <Link className="quote-go" href={`/setor?material=${quote.type}`}>
+              Jual {quote.name.toLowerCase()} di TPS dengan harga ini
+            </Link>
+            {closed ? (
+              <span className="tps-open">
+                TPS buka Senin <F>08.00</F>
+              </span>
+            ) : null}
+          </p>
         </div>
 
         <aside className="ticket" aria-labelledby="latest-heading">
@@ -113,6 +136,10 @@ export default function HargaPage() {
           {latest ? (
             <>
               <div className="nota nota-mini" role="group" aria-label="Slip timbang tiket jual terakhir">
+                <p className="nota-brand">
+                  <Mark className="nota-mark" />
+                  <Wordmark className="nota-word" title="Bursa Sampah" />
+                </p>
                 <p className="nota-head">
                   <span>SLIP TIMBANG</span>
                   <span>{latest.no}</span>

@@ -9,7 +9,7 @@ import { Nota } from '@/components/Nota';
 import { Saldo } from '@/components/Saldo';
 import { useHydrated } from '@/lib/hydrated';
 import { formatKg, formatNumber, materials } from '@/lib/market';
-import { useNow } from '@/lib/now';
+import { tpsClosed, useNow } from '@/lib/now';
 import { type WasteType, useTrashTreasureStore } from '@/lib/store';
 import { MAX_KG, POINT_RUPIAH, checkKg, parseKg, useTicket } from '@/lib/ticket';
 import { formatShortDate } from '@/lib/utils';
@@ -109,7 +109,9 @@ export default function JualPage() {
             <p className="quote-meta">
               <F>{formatKg(ticket.shownKg)}</F> {material.name.toLowerCase()} ×{' '}
               <F>{material.rate}</F>&nbsp;poin/kg, setara <F>Rp&nbsp;{formatNumber(ticket.estimate * POINT_RUPIAH)}</F>.
-              {ticket.valid ? null : <span className="held-note"> Angka terakhir yang benar, sampai berat diperbaiki.</span>}
+            </p>
+            <p className="held-note" aria-live="polite">
+              {ticket.valid ? '' : 'Angka terakhir yang benar, sampai berat diperbaiki.'}
             </p>
 
             <div className="weigh">
@@ -171,6 +173,11 @@ export default function JualPage() {
                   ? `Buat tiket jual ${formatKg(ticket.kg)} ${material.name.toLowerCase()}`
                   : 'Isi berat yang benar dulu'}
             </button>
+            {tpsClosed(now) && !ticket.filled ? (
+              <p className="note tps-open">
+                TPS buka Senin <F>08.00</F>&nbsp;WIB. Tiket bisa dibuat sekarang, sampahnya ditimbang mulai Senin.
+              </p>
+            ) : null}
             {ticket.filled ? (
               <p className="note note-reason" id="sell-reason">
                 Ganti berat atau material untuk membuat tiket berikutnya.

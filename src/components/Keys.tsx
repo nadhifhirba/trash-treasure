@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Mark } from '@/components/Mark';
+import { Mark, Wordmark } from '@/components/logo';
 import { formatNumber } from '@/lib/market';
 import { useTrashTreasureStore } from '@/lib/store';
 
@@ -21,7 +21,7 @@ export function Keys() {
     <header className="keys">
       <Link href="/" className="key key-mark" aria-label="Bursa Sampah, ke halaman harga">
         <Mark />
-        <span className="wordmark">Bursa Sampah</span>
+        <Wordmark />
       </Link>
       <nav className="keys-nav" aria-label="Navigasi utama">
         {keys.map((item) => (

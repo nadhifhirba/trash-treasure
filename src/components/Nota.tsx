@@ -1,4 +1,5 @@
 import { formatKg, formatNumber } from '@/lib/market';
+import { Mark, Wordmark } from './logo';
 
 type NotaProps = {
   name: string;
@@ -13,6 +14,10 @@ type NotaProps = {
 export function Nota({ name, kg, rate, points, stamped, no, when }: NotaProps) {
   return (
     <div className={stamped ? 'nota is-made' : 'nota'} role="group" aria-label="Nota timbang">
+      <p className="nota-brand">
+        <Mark className="nota-mark" />
+        <Wordmark className="nota-word" title="Bursa Sampah" />
+      </p>
       <p className="nota-head">
         <span>NOTA TIMBANG</span>
         <span>{no}</span>
