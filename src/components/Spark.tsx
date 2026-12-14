@@ -23,7 +23,7 @@ export function Spark({ values, tone, className, marks = [] }: SparkProps) {
   return (
     <div className={`spark-box ${tone}${className ? ` ${className}` : ''}`}>
       <svg className="spark" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d={d} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" pathLength={1} />
+        <path d={d} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
       {marks.map((mark) => {
         const point = points[mark.index];
