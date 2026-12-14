@@ -1689,7 +1689,11 @@ button.row:active {
     margin-top: 0;
   }
 
-  .order-left .go-wide:enabled {
+  html:has(.order-left .go-wide) {
+    scroll-padding-bottom: 88px;
+  }
+
+  .order-left .go-wide:enabled:not(.is-held) {
     position: sticky;
     bottom: 8px;
     z-index: 2;

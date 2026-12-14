@@ -34,7 +34,7 @@ const prep = [
 ];
 
 const step = (value: string, delta: number) => {
-  const next = Math.max(0.5, Math.round((parseKg(value) + delta) * 10) / 10);
+  const next = Math.min(MAX_KG, Math.max(0.5, Math.round((parseKg(value) + delta) * 10) / 10));
   return String(next).replace('.', ',');
 };
 
@@ -128,7 +128,7 @@ export default function JualPage() {
                   type="button"
                   className="nudge"
                   aria-label="Kurangi 0,5 kg"
-                  disabled={!ticket.valid || ticket.kg <= 0.5}
+                  disabled={parseKg(ticket.weight) <= 0.5}
                   onClick={() => ticket.setWeight(step(ticket.weight, -0.5))}
                 >
                   −
@@ -185,7 +185,7 @@ export default function JualPage() {
             ) : (
               <button
                 type="submit"
-                className="go go-wide"
+                className={ticket.valid ? 'go go-wide' : 'go go-wide is-held'}
                 onClick={() => {
                   if (!ticket.valid) document.getElementById('weight')?.focus();
                 }}
