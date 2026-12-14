@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { changeGlyph, changeText, materials, toneOf } from '@/lib/market';
 
@@ -21,6 +22,8 @@ function Run({ hidden }: { hidden?: boolean }) {
 
 export function Tape() {
   const [paused, setPaused] = useState(false);
+  const pathname = usePathname();
+  if (pathname === '/') return null;
 
   return (
     <section className={paused ? 'tape is-paused' : 'tape'} aria-label="Harga hari ini, poin per kg">

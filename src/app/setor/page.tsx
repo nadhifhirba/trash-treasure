@@ -102,16 +102,21 @@ export default function JualPage() {
 
         <div className="order-main">
           <div className="order-left">
-            <p className={ticket.valid ? 'order-total' : 'order-total is-held'} aria-live="polite">
-              <span className="fig">+{formatNumber(ticket.estimate)}</span>
+            <p className={ticket.valid ? 'order-total' : 'order-total is-empty'} aria-live="polite">
+              <span className="fig">{ticket.valid ? `+${formatNumber(ticket.estimate)}` : '+ ?'}</span>
               <span className="quote-unit">poin</span>
             </p>
             <p className="quote-meta">
-              <F>{formatKg(ticket.shownKg)}</F> {material.name.toLowerCase()} ×{' '}
-              <F>{material.rate}</F>&nbsp;poin/kg, setara <F>Rp&nbsp;{formatNumber(ticket.estimate * POINT_RUPIAH)}</F>.
-            </p>
-            <p className="held-note" aria-live="polite">
-              {ticket.valid ? '' : 'Angka terakhir yang benar, sampai berat diperbaiki.'}
+              {ticket.valid ? (
+                <>
+                  <F>{formatKg(ticket.kg)}</F> {material.name.toLowerCase()} ×{' '}
+                  <F>{material.rate}</F>&nbsp;poin/kg, setara <F>Rp&nbsp;{formatNumber(ticket.estimate * POINT_RUPIAH)}</F>.
+                </>
+              ) : (
+                <>
+                  Poin muncul setelah berat benar. {material.name} <F>{material.rate}</F>&nbsp;poin/kg.
+                </>
+              )}
             </p>
 
             <div className="weigh">
@@ -166,21 +171,36 @@ export default function JualPage() {
               </p>
             </div>
 
-            <button type="submit" className="go go-wide" disabled={!ticket.valid || Boolean(ticket.filled)} aria-describedby="sell-reason">
-              {ticket.filled
-                ? `Tiket ${ticket.filled.no} sudah dibuat`
-                : ticket.valid
-                  ? `Buat tiket jual ${formatKg(ticket.kg)} ${material.name.toLowerCase()}`
-                  : 'Isi berat yang benar dulu'}
-            </button>
+            {ticket.filled ? (
+              <button
+                type="button"
+                className="go go-wide"
+                onClick={() => {
+                  ticket.clear();
+                  document.getElementById('weight')?.focus();
+                }}
+              >
+                Buat tiket jual lagi
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="go go-wide"
+                onClick={() => {
+                  if (!ticket.valid) document.getElementById('weight')?.focus();
+                }}
+              >
+                Buat tiket jual {ticket.valid ? `${formatKg(ticket.kg)} ${material.name.toLowerCase()}` : material.name.toLowerCase()}
+              </button>
+            )}
             {tpsClosed(now) && !ticket.filled ? (
               <p className="note tps-open">
                 TPS buka Senin <F>08.00</F>&nbsp;WIB. Tiket bisa dibuat sekarang, sampahnya ditimbang mulai Senin.
               </p>
             ) : null}
             {ticket.filled ? (
-              <p className="note note-reason" id="sell-reason">
-                Ganti berat atau material untuk membuat tiket berikutnya.
+              <p className="note" id="sell-reason">
+                Tiket {ticket.filled.no} sudah dibuat. Ganti berat atau material untuk tiket berikutnya.
               </p>
             ) : null}
 
@@ -220,6 +240,7 @@ export default function JualPage() {
               stamped={Boolean(ticket.filled)}
               no={ticket.filled ? ticket.filled.no : 'BS-----'}
               when={formatShortDate(ticket.filled ? new Date(ticket.filled.date) : now)}
+              blank={!ticket.filled && !ticket.valid}
             />
           </div>
         </div>

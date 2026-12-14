@@ -9,9 +9,10 @@ type NotaProps = {
   stamped: boolean;
   no: string;
   when: string;
+  blank?: boolean;
 };
 
-export function Nota({ name, kg, rate, points, stamped, no, when }: NotaProps) {
+export function Nota({ name, kg, rate, points, stamped, no, when, blank = false }: NotaProps) {
   return (
     <div className={stamped ? 'nota is-made' : 'nota'} role="group" aria-label="Nota timbang">
       <p className="nota-brand">
@@ -36,7 +37,7 @@ export function Nota({ name, kg, rate, points, stamped, no, when }: NotaProps) {
       </p>
       <p className="nota-line">
         <span>Berat</span>
-        <span>{formatKg(kg)}</span>
+        <span>{blank ? '-- kg' : formatKg(kg)}</span>
       </p>
       <p className="nota-line">
         <span>Harga</span>
@@ -44,7 +45,7 @@ export function Nota({ name, kg, rate, points, stamped, no, when }: NotaProps) {
       </p>
       <p className="nota-total">
         <span>JUMLAH</span>
-        <span>{formatNumber(points)}&nbsp;poin</span>
+        <span>{blank ? '--' : formatNumber(points)}&nbsp;poin</span>
       </p>
       <p className={stamped ? 'nota-stamp is-on' : 'nota-stamp'}>
         {stamped ? 'BELUM DITIMBANG' : 'BELUM DIBUAT'}

@@ -159,7 +159,17 @@ export default function JemputPage() {
     event.preventDefault();
     setTouched({ address: true, day: true, slot: true, items: true, kg: true });
     if (!ready) {
-      const first = addressProblem ? '#address' : !day ? 'input[name="day"]' : !slot ? 'input[name="slot"]:not(:disabled)' : null;
+      const first = addressProblem
+        ? '#address'
+        : !day
+          ? 'input[name="day"]'
+          : !slot
+            ? 'input[name="slot"]:not(:disabled)'
+            : itemsProblem
+              ? '.toggles-items input'
+              : kgProblem
+                ? `#kg-${(badKg ?? sack[0]).type}`
+                : null;
       if (first) document.querySelector<HTMLElement>(first)?.focus();
       return;
     }
@@ -423,7 +433,7 @@ export default function JemputPage() {
           <div className={ready ? 'sheet-row sheet-send is-ready' : 'sheet-row sheet-send'}>
             <span className="field-label" aria-hidden="true" />
             <div className="send-bar">
-              <button type="submit" className="go" aria-disabled={!ready} aria-describedby="send-reason">
+              <button type="submit" className="go" aria-describedby="send-reason">
                 Buat tiket jemput
               </button>
               <p id="send-reason" className={ready || !started ? 'note' : 'note note-reason'} role="status">

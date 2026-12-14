@@ -5,7 +5,7 @@ import { useTrashTreasureStore } from '@/lib/store';
 
 export function Hydrate() {
   useEffect(() => {
-    const settle = () => useTrashTreasureStore.getState().settlePickups(new Date());
+    const settle = () => useTrashTreasureStore.getState().settle(new Date());
     void Promise.resolve(useTrashTreasureStore.persist.rehydrate()).then(settle);
     const timer = window.setInterval(settle, 60000);
     return () => window.clearInterval(timer);

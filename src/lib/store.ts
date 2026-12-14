@@ -29,6 +29,20 @@ export type Pickup = {
 
 export const PICKUP_DONE_AFTER = 90 * 60000;
 
+const WIB = 7 * 3600000;
+const DAY = 86400000;
+const CLOSE_HOUR = 16;
+
+export const weighedBy = (date: string) => {
+  const made = new Date(date).getTime();
+  let close = Math.floor((made + WIB) / DAY) * DAY + CLOSE_HOUR * 3600000 - WIB;
+  while (made > close || new Date(close + WIB).getUTCDay() === 0) close += DAY;
+  return close;
+};
+
+export const pickupPoints = (pickup: Pickup) =>
+  pickup.items.reduce((sum, type) => sum + Math.round((pickup.kg?.[type] ?? 0) * pointRates[type]), 0);
+
 export const pointRates: Record<WasteType, number> = {
   plastik: 50,
   kertas: 40,
@@ -85,7 +99,7 @@ type Store = {
   addDeposit: (input: { userId: string; type: WasteType; weight_kg: number; status?: DepositStatus }) => Deposit;
   addPickup: (input: { address: string; date: string; items: WasteType[]; kg: Partial<Record<WasteType, number>>; notes?: string }) => Pickup;
   cancelPickup: (id: string) => void;
-  settlePickups: (now: Date) => void;
+  settle: (now: Date) => void;
 };
 
 export const useTrashTreasureStore = create<Store>()(
@@ -135,18 +149,21 @@ export const useTrashTreasureStore = create<Store>()(
         return newPickup;
       },
       cancelPickup: (id) => set((state) => ({ pickups: state.pickups.filter((pickup) => pickup.id !== id) })),
-      settlePickups: (now) =>
+      settle: (now) =>
         set((state) => {
           let credited = 0;
           const pickups = state.pickups.map((pickup) => {
             if (pickup.status === 'selesai' || now.getTime() <= new Date(pickup.date).getTime() + PICKUP_DONE_AFTER) return pickup;
-            const points = pickup.items.reduce((sum, type) => sum + Math.round((pickup.kg?.[type] ?? 0) * pointRates[type]), 0);
+            const points = pickupPoints(pickup);
             credited += points;
             return { ...pickup, status: 'selesai' as const, points };
           });
-          return credited || pickups.some((pickup, index) => pickup !== state.pickups[index])
-            ? { pickups, userPoints: state.userPoints + credited }
-            : state;
+          const deposits = state.deposits.map((deposit) => {
+            if (deposit.status === 'selesai' || now.getTime() <= weighedBy(deposit.date)) return deposit;
+            credited += deposit.points;
+            return { ...deposit, status: 'selesai' as const };
+          });
+          return credited ? { pickups, deposits, userPoints: state.userPoints + credited } : state;
         }),
     }),
     {

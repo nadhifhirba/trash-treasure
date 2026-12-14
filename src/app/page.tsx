@@ -106,20 +106,42 @@ export default function HargaPage() {
             </span>{' '}
             poin dari kemarin. Setara <F>Rp&nbsp;{formatNumber(quote.rate * POINT_RUPIAH)}</F> per&nbsp;kg.
           </p>
-          <div className="quote-trend">
-            <Spark values={quote.week} tone={tone} className="quote-spark" />
+          <div className="quote-trend" key={`trend-${quote.type}`}>
+            <Spark
+              values={quote.week}
+              tone={tone}
+              className="quote-spark"
+              marks={[
+                { index: quote.week.length - 2, label: String(quote.week[quote.week.length - 2]) },
+                { index: quote.week.length - 1, label: String(quote.week[quote.week.length - 1]) },
+              ]}
+            />
             <p className="trend-axis">
               <span>
-                <F>{formatDay(weekStart)}</F>: <F>{quote.week[0]}</F>
+                Kemarin: <F>{quote.week[quote.week.length - 2]}</F>
               </span>
               <span>
                 Hari ini, <F>{formatDay(now)}</F>: <F className={tone}>{quote.week[quote.week.length - 1]}</F>
               </span>
             </p>
+            <details className="trend-days">
+              <summary>Harga {quote.name.toLowerCase()} 7 hari terakhir</summary>
+              <ol>
+                {quote.week.map((value, index) => {
+                  const day = new Date(now.getTime() - (quote.week.length - 1 - index) * 86400000);
+                  return (
+                    <li key={index}>
+                      <span>{index === quote.week.length - 1 ? 'Hari ini' : formatDay(day)}</span>
+                      <span className="fig">{value}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </details>
           </div>
           <p className="quote-act">
-            <Link className="quote-go" href={`/setor?material=${quote.type}`}>
-              Jual {quote.name.toLowerCase()} di TPS dengan harga ini
+            <Link className="go quote-sell" href={`/setor?material=${quote.type}`}>
+              Jual {quote.name.toLowerCase()}, <span className="fig">{quote.rate}</span>&nbsp;poin/kg
             </Link>
             {closed ? (
               <span className="tps-open">
@@ -161,14 +183,14 @@ export default function HargaPage() {
                   <span>+{formatNumber(latest.points)}&nbsp;poin</span>
                 </p>
               </div>
-              <Link className="go" href={`/setor?material=${latest.type}`}>
+              <Link className="quote-go" href={`/setor?material=${latest.type}`}>
                 Jual {wasteLabels[latest.type].toLowerCase()} lagi
               </Link>
             </>
           ) : (
             <>
               <p className="note">Belum ada tiket jual dari HP ini.</p>
-              <Link className="go" href="/setor">
+              <Link className="quote-go" href="/setor">
                 Buat tiket jual pertama
               </Link>
             </>
