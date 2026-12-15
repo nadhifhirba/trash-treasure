@@ -1,22 +1,31 @@
 import type { Metadata, Viewport } from 'next';
 import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from 'react';
-import { IBM_Plex_Mono, Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Hydrate } from '@/components/Hydrate';
 import { Keys } from '@/components/Keys';
 import { Tape } from '@/components/Tape';
 import './globals.css';
 
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['500', '700', '800'],
-  variable: '--font-manrope',
+const display = localFont({
+  src: './fonts/big-shoulders-display.woff2',
+  weight: '100 900',
+  variable: '--font-display',
   display: 'swap',
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '600'],
+const text = localFont({
+  src: './fonts/hanken-grotesk.woff2',
+  weight: '100 900',
+  variable: '--font-text',
+  display: 'swap',
+});
+
+const plexMono = localFont({
+  src: [
+    { path: './fonts/ibm-plex-mono-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/ibm-plex-mono-600.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-plex-mono',
   display: 'swap',
 });
@@ -41,7 +50,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id" className={`${manrope.variable} ${plexMono.variable}`}>
+    <html lang="id" className={`${display.variable} ${text.variable} ${plexMono.variable}`}>
       <body>
         <SwRegister />
         <Hydrate />

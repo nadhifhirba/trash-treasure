@@ -20,7 +20,8 @@
   --go-lo: #00a854;
   --go-wash: #08301b;
   --loss: #ff5a50;
-  --text: var(--font-manrope), system-ui, sans-serif;
+  --display: var(--font-display), 'Arial Narrow', sans-serif;
+  --text: var(--font-text), system-ui, sans-serif;
   --figs: var(--font-plex-mono), ui-monospace, monospace;
   --edge: 24px;
   --gut: 16px;
@@ -160,15 +161,19 @@ a.key[aria-current='page'] {
 .mark {
   flex: none;
   display: block;
-  width: 40px;
-  height: 40px;
-  margin: -4px;
+  width: 32px;
+  height: 32px;
 }
 
 .wordmark {
   display: block;
-  height: 19.5px;
+  height: 32px;
   width: auto;
+  overflow: visible;
+}
+
+.key-mark {
+  gap: 10px;
 }
 
 .key-saldo {
@@ -221,26 +226,6 @@ a.key[aria-current='page'] {
   margin: 0;
 }
 
-.quote-art {
-  order: -1;
-  position: relative;
-  aspect-ratio: 2 / 1;
-  margin: 0;
-  overflow: hidden;
-  background: var(--paper);
-  isolation: isolate;
-}
-
-.quote-art img {
-  position: absolute;
-  left: -48.5%;
-  top: 0;
-  width: 151.5%;
-  max-width: none;
-  height: auto;
-  margin-top: -17.5%;
-  mix-blend-mode: multiply;
-}
 
 .quote-act {
   display: flex;
@@ -1537,7 +1522,6 @@ button.row:active {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, var(--ink) 4%, var(--ink) 96%, transparent);
 }
 
 .tape-track {
@@ -1599,9 +1583,6 @@ button.row:active {
     font-size: 16px;
   }
 
-  .wordmark {
-    height: 17.5px;
-  }
 
   .order-main:not(.sheet) {
     grid-template-columns: minmax(0, 1fr);
@@ -2100,20 +2081,21 @@ body {
 .nota .nota-brand {
   justify-content: flex-start;
   align-items: center;
-  gap: 8px;
+  gap: 7.5px;
   margin-bottom: 12px;
 }
 
 .nota-mark {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .nota-word {
   display: block;
-  height: 13px;
+  height: 24px;
   width: auto;
+  overflow: visible;
 }
 
 @media (max-width: 820px) {
@@ -2121,31 +2103,15 @@ body {
     gap: 16px;
   }
 
-  .quote-art {
-    order: 0;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .quote-art img {
-    animation: art-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
-  }
 
   .tps-open {
     animation: line-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
 
-@keyframes art-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 @keyframes line-in {
   from {
@@ -2398,4 +2364,33 @@ body {
     opacity: 0;
     transform: scale(1.8);
   }
+}
+
+.page-title,
+.quote-name,
+.quote-price,
+.quote-price .fig,
+.order-total,
+.order-total .fig,
+.rail h2 {
+  font-family: var(--display);
+  letter-spacing: 0;
+}
+
+.page-title,
+.quote-name,
+.rail h2 {
+  font-weight: 800;
+  text-transform: none;
+}
+
+.page-title {
+  font-size: clamp(52px, 6.6vw, 100px);
+  line-height: 0.92;
+}
+
+.quote-price,
+.order-total {
+  font-weight: 800;
+  line-height: 0.82;
 }

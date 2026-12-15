@@ -21,7 +21,7 @@ Front-end prototype. Semua state ada di Zustand di browser, jadi **muat ulang ha
 
 ## Stack
 
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Manrope + IBM Plex Mono via `next/font`
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Big Shoulders Display, Hanken Grotesk dan IBM Plex Mono, disimpan sendiri lewat `next/font/local`
 
 ## Run locally
 

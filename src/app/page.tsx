@@ -71,18 +71,6 @@ export default function HargaPage() {
               </span>
             )}
           </p>
-          <figure className="quote-art">
-            <img
-              src="/hero-1600.webp"
-              srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-              sizes="(min-width: 821px) 50vw, 150vw"
-              width={1600}
-              height={900}
-              loading="eager"
-              decoding="async"
-              alt="Tiga peti kayu berisi botol kaca, kaleng, dan tumpukan kertas, dengan kantong kertas di sampingnya."
-            />
-          </figure>
         </div>
 
         <div className="quote-board">
