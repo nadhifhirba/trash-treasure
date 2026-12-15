@@ -20,8 +20,7 @@
   --go-lo: #00a854;
   --go-wash: #08301b;
   --loss: #ff5a50;
-  --display: var(--font-display), 'Arial Narrow', sans-serif;
-  --text: var(--font-text), system-ui, sans-serif;
+  --text: var(--font-manrope), system-ui, sans-serif;
   --figs: var(--font-plex-mono), ui-monospace, monospace;
   --edge: 24px;
   --gut: 16px;
@@ -161,15 +160,37 @@ a.key[aria-current='page'] {
 .mark {
   flex: none;
   display: block;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
 }
 
 .wordmark {
   display: block;
-  height: 32px;
+  height: 28px;
   width: auto;
   overflow: visible;
+}
+
+@media (max-width: 1200px) {
+  .mark,
+  .wordmark {
+    height: 24px;
+  }
+
+  .mark {
+    width: 24px;
+  }
+}
+
+@media (max-width: 820px) {
+  .mark,
+  .wordmark {
+    height: 22px;
+  }
+
+  .mark {
+    width: 22px;
+  }
 }
 
 .key-mark {
@@ -332,6 +353,8 @@ span.tps-open {
 .ticket {
   grid-column: 5 / 7;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 12px;
   padding-top: 16px;
   border-top: 2px solid var(--go);
@@ -856,9 +879,16 @@ button.row:active {
 
 .nota p {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  gap: 0 16px;
   margin: 0;
+}
+
+.nota p > span:last-child {
+  margin-left: auto;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .nota-head {
@@ -2016,6 +2046,7 @@ button.row:active {
 
 .nota-mini {
   max-width: none;
+  min-width: 0;
   font-size: 14px;
 }
 
@@ -2366,31 +2397,3 @@ body {
   }
 }
 
-.page-title,
-.quote-name,
-.quote-price,
-.quote-price .fig,
-.order-total,
-.order-total .fig,
-.rail h2 {
-  font-family: var(--display);
-  letter-spacing: 0;
-}
-
-.page-title,
-.quote-name,
-.rail h2 {
-  font-weight: 800;
-  text-transform: none;
-}
-
-.page-title {
-  font-size: clamp(52px, 6.6vw, 100px);
-  line-height: 0.92;
-}
-
-.quote-price,
-.order-total {
-  font-weight: 800;
-  line-height: 0.82;
-}

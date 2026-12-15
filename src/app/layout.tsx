@@ -7,17 +7,10 @@ import { Keys } from '@/components/Keys';
 import { Tape } from '@/components/Tape';
 import './globals.css';
 
-const display = localFont({
-  src: './fonts/big-shoulders-display.woff2',
-  weight: '100 900',
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const text = localFont({
-  src: './fonts/hanken-grotesk.woff2',
-  weight: '100 900',
-  variable: '--font-text',
+const manrope = localFont({
+  src: './fonts/manrope.woff2',
+  weight: '200 800',
+  variable: '--font-manrope',
   display: 'swap',
 });
 
@@ -50,7 +43,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id" className={`${display.variable} ${text.variable} ${plexMono.variable}`}>
+    <html lang="id" className={`${manrope.variable} ${plexMono.variable}`}>
       <body>
         <SwRegister />
         <Hydrate />

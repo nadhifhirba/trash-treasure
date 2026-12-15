@@ -109,6 +109,18 @@ export default function JemputPage() {
   const slotOff = (time: string) => day === todayValue && slotPassed(time, now);
 
   useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const match = materials.find((item) => item.type === query.get('material'));
+    if (!match) return;
+    const kg = query.get('kg') ?? '';
+    setSelected([match.type]);
+    if (kg) {
+      setWeights({ [match.type]: kg });
+      setTouched({ kg: true });
+    }
+  }, []);
+
+  useEffect(() => {
     if (day && !days.some((chip) => chip.value === day)) setDay('');
     if (slot && slotOff(slot)) setSlot('');
     // eslint-disable-next-line react-hooks/exhaustive-deps

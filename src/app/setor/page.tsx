@@ -158,7 +158,7 @@ export default function JualPage() {
                   ticket.problem.endsWith('pakai tiket jemput.') ? (
                     <>
                       {ticket.problem.slice(0, -'tiket jemput.'.length)}
-                      <Link href="/jemput">tiket jemput</Link>.
+                      <Link href={`/jemput?material=${type}&kg=${encodeURIComponent(ticket.weight.trim())}`}>tiket jemput</Link>.
                     </>
                   ) : (
                     ticket.problem
@@ -185,10 +185,9 @@ export default function JualPage() {
             ) : (
               <button
                 type="submit"
-                className={ticket.valid ? 'go go-wide' : 'go go-wide is-held'}
-                onClick={() => {
-                  if (!ticket.valid) document.getElementById('weight')?.focus();
-                }}
+                className="go go-wide"
+                disabled={!ticket.valid}
+                aria-describedby={ticket.valid ? undefined : 'weight-note'}
               >
                 Buat tiket jual {ticket.valid ? `${formatKg(ticket.kg)} ${material.name.toLowerCase()}` : material.name.toLowerCase()}
               </button>
