@@ -25,9 +25,7 @@ export function Saldo({ saldo, waiting }: { saldo: number; waiting: number }) {
               <F>{formatNumber(left)}</F>&nbsp;poin lagi
             </>
           ) : (
-            <>
-              Batas tukar <F>{REDEEM_MIN}</F>&nbsp;poin, sudah lewat
-            </>
+            <>Saldo sudah bisa ditukar tunai</>
           )}
         </span>
         {left > 0 ? (
@@ -82,7 +80,8 @@ export function Saldo({ saldo, waiting }: { saldo: number; waiting: number }) {
           </>
         ) : (
           <>
-            Saldo bisa ditukar <F>Rp&nbsp;{formatNumber(saldo * POINT_RUPIAH)}</F> tunai di TPS.
+            Tukar di TPS saat sesi buka: <F>{formatNumber(saldo)}</F>&nbsp;poin jadi{' '}
+            <F>Rp&nbsp;{formatNumber(saldo * POINT_RUPIAH)}</F>. Boleh juga ditabung dulu, minimal tukar <F>{REDEEM_MIN}</F>&nbsp;poin.
           </>
         )}
         {waiting > 0 ? (

@@ -103,8 +103,14 @@ export default function JualPage() {
         <div className="order-main">
           <div className="order-left">
             <p className={ticket.valid ? 'order-total' : 'order-total is-empty'} aria-live="polite">
-              <span className="fig">{ticket.valid ? `+${formatNumber(ticket.estimate)}` : '+ ?'}</span>
-              <span className="quote-unit">poin</span>
+              {ticket.valid ? (
+                <>
+                  <span className="fig">+{formatNumber(ticket.estimate)}</span>
+                  <span className="quote-unit">poin</span>
+                </>
+              ) : (
+                <span className="order-wait">{ticket.weight.trim() === '' ? 'Isi berat' : 'Cek berat'}</span>
+              )}
             </p>
             <p className="quote-meta">
               {ticket.valid ? (

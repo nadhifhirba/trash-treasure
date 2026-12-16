@@ -28,7 +28,7 @@ export function Tape() {
   return (
     <section className={paused ? 'tape is-paused' : 'tape'} aria-label="Harga hari ini, poin per kg">
       <span className="tape-label">Harga hari ini, poin per&nbsp;kg</span>
-      <div className="tape-view">
+      <div className="tape-view" onClick={() => setPaused((value) => !value)}>
         <div className="tape-track">
           <Run />
           <Run hidden />

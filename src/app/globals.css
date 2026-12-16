@@ -2397,3 +2397,43 @@ body {
   }
 }
 
+
+.order-total .order-wait {
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--mute);
+}
+
+.quote-spark {
+  width: calc(100% - 16px);
+}
+
+.trend-axis {
+  padding-right: 16px;
+}
+
+.tape-view {
+  cursor: pointer;
+}
+
+.tape:focus-within .tape-track {
+  animation-play-state: paused;
+}
+
+@media (min-width: 821px) {
+  .keys {
+    box-shadow: inset 0 -1px 0 var(--rule-hi);
+  }
+
+  .keys-nav {
+    display: flex;
+    grid-column: 2 / span 4;
+    gap: 40px;
+  }
+
+  .key {
+    border-bottom-color: transparent;
+  }
+}
