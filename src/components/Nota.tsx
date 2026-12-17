@@ -7,7 +7,7 @@ type NotaProps = {
   rate: number;
   points: number;
   stamped: boolean;
-  no: string;
+  no: string | null;
   when: string;
   blank?: boolean;
 };
@@ -21,8 +21,9 @@ export function Nota({ name, kg, rate, points, stamped, no, when, blank = false 
       </p>
       <p className="nota-head">
         <span>NOTA TIMBANG</span>
-        <span>{no}</span>
+        <span>{no ?? ''}</span>
       </p>
+      {no ? null : <p className="nota-wait">Nomor muncul setelah tiket dibuat</p>}
       <p className="nota-line">
         <span>Tgl</span>
         <span>{when}</span>

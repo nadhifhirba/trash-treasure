@@ -46,9 +46,11 @@ export default function HargaPage() {
 
   const pick = (kind: WasteType) => {
     setType(kind);
-    if (window.innerWidth <= 820) {
+    const head = document.getElementById('quote-heading');
+    const top = head?.getBoundingClientRect().top ?? 0;
+    if (top < 0 || top > window.innerHeight * 0.5) {
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById('quote-heading')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+      head?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     }
   };
 

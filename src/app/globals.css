@@ -980,6 +980,61 @@ button.row:active {
   padding-top: 20px;
 }
 
+.nota-wait {
+  margin: 0 0 4px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 13px;
+  color: #5b5446;
+}
+
+.prep-side {
+  margin-top: 40px;
+}
+
+.prep-side h2 {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.prep-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prep-list li {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.prep-title {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.prep-text {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.prep-bottom {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .prep-side {
+    display: none;
+  }
+
+  .prep-bottom {
+    display: grid;
+  }
+}
+
 .page-title {
   text-wrap: balance;
   margin: 0 0 28px;
@@ -1713,6 +1768,10 @@ button.row:active {
   }
 
   .order-right .nota:not(.is-made) {
+    display: none;
+  }
+
+  .order-right:not(:has(.nota.is-made)) {
     display: none;
   }
 

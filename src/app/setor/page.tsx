@@ -98,6 +98,19 @@ export default function JualPage() {
               </button>
             ))}
           </fieldset>
+          <section className="prep-side" aria-labelledby="prep-side-heading">
+            <h2 id="prep-side-heading" className="field-label">
+              Sebelum ke TPS
+            </h2>
+            <ul className="prep-list">
+              {prep.map((item) => (
+                <li key={item.title}>
+                  <span className="prep-title">{item.title}</span>
+                  <span className="prep-text">{item.text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
 
         <div className="order-main">
@@ -243,7 +256,7 @@ export default function JualPage() {
               rate={material.rate}
               points={ticket.filled ? ticket.filled.points : ticket.estimate}
               stamped={Boolean(ticket.filled)}
-              no={ticket.filled ? ticket.filled.no : 'BS-----'}
+              no={ticket.filled ? ticket.filled.no : null}
               when={formatShortDate(ticket.filled ? new Date(ticket.filled.date) : now)}
               blank={!ticket.filled && !ticket.valid}
             />
@@ -251,7 +264,7 @@ export default function JualPage() {
         </div>
       </form>
 
-      <section className="grid rows-block" aria-labelledby="prep-heading">
+      <section className="grid rows-block prep-bottom" aria-labelledby="prep-heading">
         <div className="rail">
           <h2 id="prep-heading">Sebelum ke TPS</h2>
         </div>
