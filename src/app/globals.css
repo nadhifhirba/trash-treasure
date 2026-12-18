@@ -1310,6 +1310,18 @@ button.row:active {
   }
 }
 
+@media (max-width: 600px) {
+  .toggles-slots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .toggles-slots .toggle {
+    min-width: 0;
+    justify-content: center;
+  }
+}
+
 .pickup-row {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: start;
@@ -1764,7 +1776,11 @@ button.row:active {
     bottom: 8px;
     z-index: 2;
     max-width: none;
-    box-shadow: 0 0 0 8px var(--field);
+    box-shadow: 0 0 0 8px var(--field), 0 -1px 0 8px var(--rule);
+  }
+
+  .order-side .mat-key {
+    min-height: 52px;
   }
 
   .order-right .nota:not(.is-made) {
